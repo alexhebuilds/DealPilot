@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活动管理 · 黑马点评</title><link rel="stylesheet" href="marketing.css"></head>
+<body><main id="app" v-cloak>
+<nav><a href="/">黑马点评　/　商户工作台</a><div class="line"><a href="login.html">账号登录</a>
+<button v-if="local && !shop" @click="demo" :disabled="busy">进入本机演示</button>
+<button v-if="shop" @click="exit">退出工作台</button></div></nav>
+<header><div><h1>优惠券活动</h1><p class="muted">管理单店代金券，查看已落单的领取数量。</p></div>
+<select v-if="shops.length" v-model="shop" :disabled="busy" @change="reload"><option v-for="s in shops" :key="s.id" :value="s.id">{{s.name}}</option></select></header>
+<p v-if="message" role="status" class="notice">{{message}}</p>
+<section v-if="!shop"><h2>使用商户账号进入</h2><p>只有获得门店授权的账号可以管理活动。</p>
+<p v-if="local">点击「进入本机演示」可使用独立测试门店，当前标签页会切换到演示账号。</p></section>
+<template v-else>
+<section class="stats"><div><small>全部活动</small><strong>{{items.length}}</strong></div>
+<div><small>上架活动</small><strong>{{items.filter(i=>i.status==='PUBLISHED' && i.synced).length}}</strong></div>
+<div><small>已领取 / 张</small><strong>{{items.reduce((sum,i)=>sum+Number(i.issued),0)}}</strong></div></section>
+<div class="line" style="margin-bottom:16px"><a :href="'shop-detail.html?id='+shop">查看顾客端 ↗</a>
+<div class="line"><button @click="reload" :disabled="busy">刷新数据</button><button class="primary" @click="open=!open">{{open?'收起表单':'＋ 新建活动'}}</button></div></div>
+<section v-if="open"><h2>新建代金券</h2><form @submit.prevent="create">
+<div class="grid">
+<label class="wide">活动名称<input required maxlength="80" v-model.trim="form.title"></label>
+<label>售价 / 元<input required v-model="form.pay" inputmode="decimal"></label>
+<label>面值 / 元<input required v-model="form.face" inputmode="decimal"></label>
+<label>最低消费 / 元<input required v-model="form.minimum" inputmode="decimal"></label>
+<label>发放数量<input required v-model.number="form.stock" type="number" min="1" max="1000000"></label>
+<label>开抢时间<input required v-model="form.beginTime" type="datetime-local"></label>
+<label>停售时间<input required v-model="form.endTime" type="datetime-local"></label>
+<label>用券开始日<input required v-model="form.validFrom" type="date"></label>
+<label>用券截止日<input required v-model="form.validTo" type="date"></label>
+<div class="wide days"><label v-for="(day,i) in '一二三四五六日'"><input type="checkbox" v-model="days" :value="i+1"> 周{{day}}</label></div>
+<label class="wide">补充规则（仅展示，不参与算价）<input required maxlength="512" v-model.trim="form.rules"></label>
+</div><button class="primary" :disabled="busy">保存为草稿</button>　<small>每人限一张，不可叠加。发布后才能领取。</small></form></section>
+<section v-if="!items.length">还没有通过工作台创建的活动。原有课程券仍可在顾客端查看。</section>
+<article v-for="v in items" :key="v.id">
+<div class="line"><h2>{{v.title}}</h2><span class="tag">{{v.blocked ? '库存待核对' : v.synced ? names[v.status] : '等待同步'}}</span></div>
+<div class="line"><div><span class="money">¥{{yuan(v.payValue)}}</span> 抵 ¥{{yuan(v.actualValue)}} · 满 {{yuan(v.minSpend)}} 元可用</div>
+<b>已领取 {{v.issued}} 张　剩余 {{v.stock}} 张</b></div>
+<p class="muted">抢购　{{clock(v.beginTime)}} 至 {{clock(v.endTime)}}</p>
+<p class="muted">用券　{{v.validFrom}} 至 {{v.validTo}}　周{{[...v.weekdays].map(d=>'一二三四五六日'[d-1]).join('、')}}</p>
+<p>{{v.rules}}</p>
+<div class="controls" v-if="v.status!=='ENDED'">
+<button :disabled="busy" v-if="v.status!=='PUBLISHED'" class="primary" @click="change(v,'PUBLISHED')">{{v.status==='DRAFT'?'发布':'恢复发放'}}</button>
+<button :disabled="busy" v-else @click="change(v,'PAUSED')">暂停发放</button>
+<button :disabled="busy" class="danger" @click="change(v,'ENDED')">结束活动</button>
+<a v-if="v.status==='PUBLISHED' && v.synced" :href="'quote.html?shop='+shop+'&id='+v.id">试算优惠 →</a></div>
+</article></template></main>
+<script src="js/vue.js"></script><script src="marketing.js"></script>
+<script>
+function defaults(){
+  return {title:"双人餐 · 100元代金券",pay:"80",face:"100",minimum:"120",stock:100,
+    beginTime:localDate(),endTime:localDate(7),validFrom:localDate().slice(0,10),
+    validTo:localDate(14).slice(0,10),rules:"仅限堂食，不找零。"};
+}
+new Vue({el:"#app",data:{local:location.origin==="http://127.0.0.1:8080",shops:[],shop:null,items:[],message:"",
+  busy:false,open:false,form:defaults(),days:[1,2,3,4,5,6,7],names:{DRAFT:"草稿",PUBLISHED:"已发布",PAUSED:"已暂停",ENDED:"已结束"}},
+  created(){if(sessionStorage.getItem("merchantToken") || sessionStorage.getItem("token")) this.run(this.load)},
+  methods:{
+    yuan,
+    clock(value){return new Date(value).toLocaleString("zh-CN",{hour12:false})},
+    async run(fn){if(this.busy)return;this.busy=true;this.message="";
+      try{await fn()}catch(e){this.message=e.message}finally{this.busy=false}},
+    demo(){this.run(async()=>{const token=await request("/local-demo/merchant",{},true);
+      sessionStorage.setItem("merchantToken",token);await this.load()})},
+    exit(){sessionStorage.removeItem(sessionStorage.getItem("merchantToken")?"merchantToken":"token");location.reload()},
+    async load(){this.shops=await request("/merchant/shops");if(!this.shops.length)throw Error("当前账号没有可管理的门店");
+      this.shop=this.shops[0].id;await this.list()},
+    async list(){this.items=await request("/merchant/campaigns?shopId="+this.shop)},
+    reload(){this.items=[];this.run(this.list)},
+    create(){this.run(async()=>{const f=this.form;await request("/merchant/campaigns",{shopId:this.shop,title:f.title,
+      payValue:cents(f.pay),actualValue:cents(f.face),minSpend:cents(f.minimum),stock:f.stock,beginTime:f.beginTime,
+      endTime:f.endTime,validFrom:f.validFrom,validTo:f.validTo,weekdays:this.days.slice().sort().join(""),rules:f.rules});
+      this.open=false;this.form=defaults();this.days=[1,2,3,4,5,6,7];await this.list()})},
+    change(v,target){if(target==="ENDED"&&!confirm("结束后不能再次发布，确认结束？"))return;
+      this.run(async()=>{await request("/merchant/campaigns/"+v.id+"/state?version="+v.version+"&target="+target,{});
+        await this.list()})}
+  }});
+</script></body></html>

@@ -1,0 +1,108 @@
+{
+  "size": 14,
+  "totals": {
+    "lexical": 14,
+    "semantic": 12,
+    "hybrid": 14
+  },
+  "rows": [
+    {
+      "query": "周六能用吗",
+      "expected": "适用星期",
+      "lexical": "适用星期",
+      "semantic": "适用星期",
+      "hybrid": "适用星期"
+    },
+    {
+      "query": "周末可以吗",
+      "expected": "适用星期",
+      "lexical": "适用星期",
+      "semantic": "适用星期",
+      "hybrid": "适用星期"
+    },
+    {
+      "query": "有效期是多久",
+      "expected": "使用日期",
+      "lexical": "使用日期",
+      "semantic": "适用星期",
+      "hybrid": "使用日期"
+    },
+    {
+      "query": "哪天到期",
+      "expected": "使用日期",
+      "lexical": "使用日期",
+      "semantic": "适用星期",
+      "hybrid": "使用日期"
+    },
+    {
+      "query": "最低消费多少",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费"
+    },
+    {
+      "query": "门槛是多少",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费"
+    },
+    {
+      "query": "可以两张一起用吗",
+      "expected": "限购与叠加",
+      "lexical": "限购与叠加",
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加"
+    },
+    {
+      "query": "每人可以买几张",
+      "expected": "限购与叠加",
+      "lexical": "限购与叠加",
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加"
+    },
+    {
+      "query": "能打包吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条"
+    },
+    {
+      "query": "剩下的钱找零吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条"
+    },
+    {
+      "query": "要提前订位吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条"
+    },
+    {
+      "query": "节假日能用吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条"
+    },
+    {
+      "query": "酒水可以抵扣吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条"
+    },
+    {
+      "query": "这张券能外带吗？请按实际条款回答。",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条"
+    }
+  ]
+}

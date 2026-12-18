@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>优惠试算 · 黑马点评</title><link rel="stylesheet" href="marketing.css"></head>
+<body><main id="app" v-cloak style="max-width:670px">
+<nav><a :href="'shop-detail.html?id='+shop">← 返回门店</a><a href="/">黑马点评</a></nav>
+<header><div><h1>这张券能省多少？</h1><p class="muted">按整单可抵扣、单次使用一张代金券计算。</p></div></header>
+<section v-if="items.length">
+<label>选择活动<select v-model="id" @change="clear"><option v-for="v in items" :key="v.id" :value="v.id">{{v.title}}</option></select></label>
+<template v-if="coupon">
+<p style="margin:16px 0"><span class="money">¥{{yuan(coupon.payValue)}}</span> 抵 ¥{{yuan(coupon.actualValue)}}　满 {{yuan(coupon.minSpend)}} 元可用</p>
+<p>使用日期　{{coupon.validFrom}} 至 {{coupon.validTo}}</p>
+<p>适用星期　{{coupon.weekdays.split('').map(d=>'周'+'一二三四五六日'[d-1]).join('、')}}</p>
+<p class="muted">{{coupon.rules}}　每人限一张，不可叠加。</p>
+<form @submit.prevent="calculate"><div class="grid" style="grid-template-columns:1fr 1fr">
+<label>账单金额 / 元<input required inputmode="decimal" v-model="bill" @input="clear"></label>
+<label>到店日期<input required type="date" v-model="date" @input="clear"></label></div>
+<button class="primary" :disabled="busy">计算实付</button></form></template></section>
+<p class="notice" role="status" v-if="message">{{message}}</p>
+<template v-if="result"><section class="stats"><div><small>购券支出</small><strong>¥{{yuan(result.pay)}}</strong></div>
+<div><small>到店补付</small><strong>¥{{yuan(result.balance)}}</strong></div><div><small>合计支付</small><strong>¥{{yuan(result.total)}}</strong></div></section>
+<section><h2>{{result.saving>0?'可省 ¥'+yuan(result.saving):'直接付款更合适或同价'}}</h2>
+<p class="muted">仅供估算，不代表已领券。其他文字限制请与商家核实，库存以实际抢购为准。</p></section></template>
+</main><script src="js/vue.js"></script><script src="marketing.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+new Vue({el:"#app",data:{shop:Number(params.get("shop")),id:Number(params.get("id")),items:[],bill:"168",
+  date:localDate().slice(0,10),result:null,message:"",busy:false,revision:0},
+  computed:{coupon(){return this.items.find(c=>c.id===this.id)}},
+  async created(){try{this.items=await request("/voucher/batch?shopIds="+this.shop);
+    if(!this.items.length)throw Error("该店暂无支持试算的活动");
+    if(!this.coupon)this.id=this.items[0].id;
+  }catch(e){this.message=e.message}},
+  methods:{yuan,clear(){this.revision++;this.message="";this.result=null},
+    async calculate(){this.clear();const rev=this.revision;this.busy=true;
+      try{const r=await request("/voucher/"+this.id+"/quote?bill="+cents(this.bill)+"&date="+this.date);
+        if(rev===this.revision)this.result=r}
+      catch(e){if(rev===this.revision)this.message=e.message}finally{this.busy=false}}
+  }});
+</script></body></html>

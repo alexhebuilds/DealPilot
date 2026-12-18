@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>附近好店 · 黑马点评导购</title><link rel="stylesheet" href="guide.css"></head>
+<body><main id="app" v-cloak>
+<header><a href="index.html">‹ 黑马点评</a><span>杭州 · 103茶餐厅附近</span><button @click="reset" :disabled="busy">新对话</button></header>
+<section v-if="!turns.length" class="hero">
+<div class="logo" aria-hidden="true">✦</div><small>DEEPSEEK　/　杭州美食与玩乐</small>
+<h1>今天想去哪儿？</h1><p>找附近的店，看看有哪些券，再算算能省多少。</p>
+<div class="samples"><button v-for="q in examples" @click="text=q" :key="q">{{q}} <b>↗</b></button></div>
+<p class="fine">距离以 103 茶餐厅为演示起点。页面只读查询，不会替你领券或下单。</p>
+</section>
+<section v-for="(turn,i) in turns" :key="i" class="turn">
+<div class="question">{{turn.q}}</div>
+<div class="label"><span>✦</span> {{turn.local?'本地推荐':'点评导购'}} <small>{{turn.steps.join(' · ')}}</small></div>
+<div class="cards" v-if="turn.shops.length"><a v-for="s in turn.shops" :key="s.id" :href="'shop-detail.html?id='+s.id">
+<strong>{{s.name}}</strong><p>{{s.meters}} 米　人均约 ¥{{s.avgPrice}}</p><small>{{s.address}}</small></a></div>
+<article v-for="v in turn.vouchers" :key="v.id"><div class="row"><strong>{{v.title}}</strong><small>余 {{v.stock}} 张</small></div>
+<div class="price">¥{{money(v.payValue)}} <small>抵 ¥{{money(v.actualValue)}}　满 ¥{{money(v.minSpend)}} 可用</small></div>
+<p>用券日期　{{v.validFrom}} 至 {{v.validTo}}</p><p>{{v.rules}}</p>
+<div class="links"><a :href="'quote.html?shop='+v.shopId+'&id='+v.id">手动试算</a><a :href="'shop-detail.html?id='+v.shopId">去门店确认 →</a></div></article>
+<div class="receipt" v-if="turn.quote"><span>实付 ¥{{money(turn.quote.total)}}</span>
+<span v-if="turn.quote.saving>0">省 ¥{{money(turn.quote.saving)}}</span><span v-else>直接付款更合适或同价</span></div>
+<div class="answer">{{turn.answer.replace(/\*\*/g,'')}}</div>
+<div v-for="c in turn.refs" class="ref">
+<details v-if="c.hits"><summary>查看相关条款 · 券 #{{c.id}} · 活动版本 {{c.version}}</summary>
+<p v-for="h in c.hits"><strong>{{h.section}}</strong>　{{h.text}}</p></details>
+<p v-else>券 #{{c.id}} · 规则原文　{{c.rules}}</p></div>
+<small v-if="busy && i===turns.length-1 && !turn.answer">正在查询…</small>
+</section>
+<footer><p role="status" v-if="notice">{{notice}}</p>
+<form @submit.prevent="send"><textarea rows="2" v-model="text" maxlength="500" aria-label="导购问题" placeholder="输入想吃的、人数或预算…" @keydown.enter.exact.prevent="send"></textarea>
+<button v-if="busy" type="button" @click="cancel">停止</button>
+<button v-else :disabled="!text.trim()">{{logged?'发送':'登录并发送'}}</button></form>
+<small>问题与必要的公开店券数据会发送至 DeepSeek，请勿填写个人信息。{{logged?'':'登录并发送会使用本机演示商户账号。'}}</small></footer>
+</main><script src="js/vue.js"></script><script src="guide.js"></script></body></html>

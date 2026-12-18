@@ -1,0 +1,32 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f7f6f2;color:#232e2b;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main {max-width:1050px;margin:auto;padding:22px}
+nav,header,.line,.controls {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav {border-bottom:1px solid #deded5;padding-bottom:15px}
+a {color:#126554;text-decoration:none;font-weight:600}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(25px,4vw,36px);letter-spacing:-1px}
+h2 {font-size:18px}
+header {padding:26px 0}
+small,.muted,label {color:#586962;font-size:13px}
+section,article {padding:20px;background:white;border:1px solid #e1e5df;border-radius:15px;margin-bottom:15px}
+article {border-left:4px solid #16715c}
+button,.btn {cursor:pointer;border:1px solid #b6ccc3;border-radius:9px;background:white;color:#155a4a;padding:9px 15px;font:inherit;font-weight:600}
+.primary {background:#115849;color:white;border-color:#115849}
+button:disabled {opacity:.52;cursor:wait}
+.danger {color:#aa4227}
+input,select {font:inherit;display:block;width:100%;border:1px solid #cbd6ce;border-radius:8px;background:white;padding:10px;color:#20382e;margin-top:5px}
+select {width:auto;max-width:100%}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.wide {grid-column:1/-1}
+.stats {background:#114f43;color:white;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats small {color:#c2dfd3}
+.stats strong {font-size:26px;display:block}
+.tag {border-radius:6px;background:#e7f4ed;padding:4px 10px;color:#146049;font-size:13px}
+.money {font-size:24px;font-weight:700;color:#b95124}
+.controls {justify-content:flex-start;margin-top:16px}
+.days {display:flex;flex-wrap:wrap;gap:14px}
+.days input {display:inline;width:auto}
+.notice {color:#88391d;background:#ffead9;border-radius:10px;padding:12px;margin-bottom:15px}
+[v-cloak] {display:none}
+@media(max-width:640px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,article{padding:15px}.controls{gap:8px}.stats strong{font-size:22px}input{min-width:0}}
