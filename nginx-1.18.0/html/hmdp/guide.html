@@ -32,5 +32,5 @@
 <form @submit.prevent="send"><textarea rows="2" v-model="text" maxlength="500" aria-label="导购问题" placeholder="输入想吃的、人数或预算…" @keydown.enter.exact.prevent="send"></textarea>
 <button v-if="busy" type="button" @click="cancel">停止</button>
 <button v-else :disabled="!text.trim()">{{logged?'发送':'登录并发送'}}</button></form>
-<small>问题与必要的公开店券数据会发送至 DeepSeek，请勿填写个人信息。{{logged?'':'登录并发送会使用本机演示商户账号。'}}</small></footer>
+<small>查单请输入“查订单”加订单号，由本机服务处理。其他问题及必要的公开店券数据会发送至 DeepSeek，请勿填写个人信息。{{logged?'':'登录并发送会使用本机演示消费者账号。'}}</small></footer>
 </main><script src="js/vue.js"></script><script src="guide.js"></script></body></html>

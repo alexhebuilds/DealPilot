@@ -1,9 +1,55 @@
 package com.hmdp.guide;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.Message;
+import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConversationTest {
+    @Test void promptContextAllowsIndependentHistoryAndSummary() {
+        Conversation conversation = new Conversation();
+        conversation.finish("两个人，预算180元","好的");
+        String summary = conversation.context("继续");
+        var messages = new ArrayList<Message>();
+        conversation.appendPromptContext(messages,summary,false,false);
+        assertTrue(messages.isEmpty());
+        conversation.appendPromptContext(messages,summary,true,false);
+        assertEquals(conversation.recent(),messages);
+        messages.clear();
+        conversation.appendPromptContext(messages,summary,false,true);
+        assertEquals(1,messages.size());
+        assertTrue(messages.get(0).getText().contains("180元"));
+        messages.clear();
+        conversation.appendPromptContext(messages,summary,true,true);
+        assertEquals(3,messages.size());
+        assertEquals(conversation.recent(),messages.subList(0,2));
+    }
+    @Test void updatesAndClearsVisitConditions() {
+        Conversation c = new Conversation();
+        c.context("两个人，总预算180元，2026-12-20到店");
+        String updated = c.context("改成4人，预算调到300，改到2026-12-23");
+        assertTrue(updated.contains("人数：4人；总预算：300元；到店日期：2026-12-23"));
+        assertTrue(c.context("账单168元，人均预算100元").contains("总预算：300元"));
+        assertTrue(c.context("预算取消，人数未定，日期未定").contains("人数：；总预算：；到店日期：；"));
+        assertEquals("请提供有效的到店日期。", c.context("2026-02-30到店"));
+        assertTrue(c.needsChoice());
+    }
+
+    @Test void resolvesCouponWithinTheReferencedShop() {
+        Conversation c = new Conversation();
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        c.observe("shop_card",new GuideTools.Shop(1,"茶餐厅",80,0,""));
+        c.observe("shop_card",new GuideTools.Shop(2,"寿司店",80,0,""));
+        c.observe("voucher_card",json.createObjectNode().put("shopId",1).put("id",11));
+        c.observe("voucher_card",json.createObjectNode().put("shopId",2).put("id",21));
+        c.observe("voucher_card",json.createObjectNode().put("shopId",2).put("id",22));
+        c.finish("查店和券","");
+        assertTrue(c.context("第二家第二张券").contains("券ID=22"));
+        assertTrue(c.context("第二家这张还能用吗").contains("券ID=22"));
+        assertTrue(c.context("第一家这张还能用吗").contains("券ID=11"));
+        c.context("第九家");
+        assertTrue(c.needsChoice());
+    }
     @Test void keepsOrderButNeverCachesLiveStock() {
         Conversation c = new Conversation();
         c.observe("shop_card",new GuideTools.Shop(8,"寿司店",88,100,"原地址"));

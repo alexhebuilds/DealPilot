@@ -33,6 +33,17 @@ public class GuideTools {
 
     public record Shop(long id, String name, int avgPrice, int meters, String address) {}
 
+    public record Hours(long shopId, String name, String openHours) {}
+
+    @Tool(description="按门店ID查询商户登记的营业时间，未登记时不得推测开门或打烊时间。")
+    public Hours shopHours(@ToolParam(description="已查询到的门店ID，103茶餐厅为1") long shopId) {
+        if (shopId <= 0) throw new IllegalArgumentException("门店编号无效");
+        JsonNode row = catalog.get("/shop/" + shopId);
+        if (row.path("id").asLong() != shopId) throw new IllegalArgumentException("门店信息不匹配");
+        String hours = row.path("openHours").asText("").strip();
+        return new Hours(shopId, row.path("name").asText(), hours.isEmpty() ? "未登记" : hours);
+    }
+
     @Tool(description="以杭州103茶餐厅为演示中心，按直线距离升序搜索。预算按人均估算，未提供总预算传0。")
     public List<Shop> searchNearbyShops(
             @ToolParam(description="美食或KTV") String category,

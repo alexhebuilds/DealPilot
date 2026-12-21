@@ -1,11 +1,11 @@
 let controller;
-const labels = {searchNearbyShops:"查门店",listShopVouchers:"查活动",explainVoucherRules:"核对规则",calculateVoucherCost:"算实付"};
+const labels = {searchNearbyShops:"查门店",listShopVouchers:"查活动",explainVoucherRules:"核对规则",calculateVoucherCost:"算实付",shopHours:"查营业时间",orderStatus:"本人订单查询"};
 new Vue({
   el:"#app",
   data:{
     text:"",busy:false,notice:"",logged:!!sessionStorage.getItem("token"),
     conversation:crypto.randomUUID(),turns:[],
-    examples:["103茶餐厅今天账单168元，用双人餐券能省多少？","附近两公里，两个人总预算180元，有哪些餐厅？","103茶餐厅的双人餐券周末能用吗？"]
+    examples:["103茶餐厅今天账单168元，用双人餐券能省多少？","附近两公里，两个人总预算180元，有哪些餐厅？","103茶餐厅几点打烊？","查询我的抢券订单"]
   },
   methods:{
     money(value){return (value/100).toFixed(2)},

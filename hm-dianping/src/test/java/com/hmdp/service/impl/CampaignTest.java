@@ -1,6 +1,8 @@
 package com.hmdp.service.impl;
 
 import com.hmdp.controller.VoucherController;
+import com.hmdp.dto.UserDTO;
+import com.hmdp.marketing.CampaignService;
 import com.hmdp.entity.Voucher;
 import com.hmdp.service.IVoucherService;
 import com.hmdp.utils.UserHolder;
@@ -11,6 +13,25 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CampaignTest {
+    @Test
+    void authorizedMerchantCannotPublishThroughLegacyRoute() {
+        VoucherController controller = new VoucherController();
+        IVoucherService vouchers = mock(IVoucherService.class);
+        CampaignService campaigns = mock(CampaignService.class);
+        when(campaigns.canManage(1L)).thenReturn(true);
+        ReflectionTestUtils.setField(controller, "voucherService", vouchers);
+        ReflectionTestUtils.setField(controller, "campaigns", campaigns);
+        Voucher voucher = new Voucher();
+        voucher.setShopId(1L);
+        UserHolder.saveUser(new UserDTO());
+        try {
+            assertFalse(controller.addSeckillVoucher(voucher).getSuccess());
+            verifyNoInteractions(vouchers);
+        } finally {
+            UserHolder.removeUser();
+        }
+    }
+
     @Test
     void consumerDemoRejectsMerchantAccount() {
         com.hmdp.marketing.LocalMerchantDemo demo = new com.hmdp.marketing.LocalMerchantDemo();

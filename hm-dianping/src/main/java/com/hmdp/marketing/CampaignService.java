@@ -5,30 +5,46 @@ import com.hmdp.entity.Voucher;
 import com.hmdp.service.IVoucherService;
 import com.hmdp.utils.UserHolder;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.time.LocalDate;
+import java.sql.Statement;
 import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class CampaignService {
+    private final TransactionTemplate tx;
+    private static final DefaultRedisScript<Long> UNLOCK_STOCK = new DefaultRedisScript<>();
+    static {
+        UNLOCK_STOCK.setLocation(new ClassPathResource("unlock-stock.lua"));
+        UNLOCK_STOCK.setResultType(Long.class);
+    }
     private final JdbcTemplate db;
     private final IVoucherService vouchers;
     private final StringRedisTemplate redis;
+    @Autowired(required = false)
+    private CampaignRuleCache ruleCache;
     private static final String ACCESS = "role IN ('OWNER','MANAGER','DEMO')";
-    private static final String DETAIL =
-            "SELECT v.id,v.shop_id AS shopId,v.title,v.rules,v.pay_value AS payValue,v.actual_value AS actualValue," +
+    private static final String BASE_FIELDS = "SELECT v.id,v.shop_id AS shopId,v.title,";
+    private static final String LIVE_FIELDS =
+            "v.pay_value AS payValue,v.actual_value AS actualValue," +
             "s.stock,s.begin_time AS beginTime,s.end_time AS endTime,c.status,c.version," +
             "r.valid_from AS validFrom,r.valid_to AS validTo,r.min_spend AS minSpend,r.weekdays " +
             "FROM marketing_campaign c JOIN tb_voucher v ON v.id=c.voucher_id AND v.shop_id=c.shop_id " +
             "JOIN tb_seckill_voucher s ON s.voucher_id=v.id JOIN voucher_rule r ON r.voucher_id=v.id ";
+    private static final String DETAIL = BASE_FIELDS + "v.rules," + LIVE_FIELDS;
 
     public boolean canManage(Long shop) {
         return shop != null && UserHolder.getUser() != null && db.queryForObject(
@@ -51,13 +67,87 @@ public class CampaignService {
         for (Map<String,Object> row : rows) {
             long id = ((Number) row.get("id")).longValue();
             row.put("issued", counts.getOrDefault(id, 0L));
-            boolean blocked = Boolean.TRUE.equals(redis.hasKey("seckill:blocked:" + id));
+            String blockReason = redis.opsForValue().get("seckill:blocked:" + id);
+            boolean blocked = blockReason != null;
             row.put("blocked",blocked);
+            if (blocked) {
+                row.put("blockReason", "NO_STOCK".equals(blockReason) ? "NO_STOCK" : "REVIEW_REQUIRED");
+                row.put("redisStock", redis.opsForValue().get("seckill:stock:" + id));
+            }
             Map<Object,Object> activity = redis.opsForHash().entries("seckill:activity:" + id);
             row.put("synced", !"PUBLISHED".equals(row.get("status")) || (!blocked &&
                     "1".equals(activity.get("status")) && String.valueOf(row.get("version")).equals(activity.get("version"))));
         }
         return Result.ok(rows);
+    }
+
+    public Result stockReviews(long id) {
+        if (!canReviewStock(id)) return Result.fail("无权管理该活动");
+        return Result.ok(db.queryForList("SELECT id,operator_id AS operatorId,notes,db_stock AS dbStock," +
+                "redis_stock AS redisStock,result,created_at AS createdAt FROM campaign_stock_review " +
+                "WHERE voucher_id=? ORDER BY id DESC LIMIT 20", id));
+    }
+
+    public Result recordStockReview(long id, String notes) {
+        if (!canReviewStock(id)) return Result.fail("无权管理该活动");
+        if (notes == null || notes.trim().isEmpty() || notes.trim().length() > 500) {
+            return Result.fail("核对说明须为 1 至 500 字");
+        }
+        if (!Boolean.TRUE.equals(redis.hasKey("seckill:blocked:" + id))) {
+            return Result.fail("活动当前没有待核对的库存锁");
+        }
+        Integer stock = db.queryForObject("SELECT stock FROM tb_seckill_voucher WHERE voucher_id=?", Integer.class, id);
+        db.update("INSERT INTO campaign_stock_review " +
+                        "(voucher_id,operator_id,notes,db_stock,redis_stock,result) VALUES (?,?,?,?,?,?)",
+                id, UserHolder.getUser().getId(), notes.trim(), stock,
+                redis.opsForValue().get("seckill:stock:" + id), "LOCK_RETAINED");
+        return Result.ok();
+    }
+
+    private boolean canReviewStock(long id) {
+        List<Long> shops = db.queryForList("SELECT shop_id FROM marketing_campaign WHERE voucher_id=?", Long.class, id);
+        return !shops.isEmpty() && canManage(shops.get(0));
+    }
+
+    public Result unlockStock(long id, String notes) {
+        if (!canReviewStock(id)) return Result.fail("无权管理该活动");
+        if (notes == null || notes.trim().isEmpty() || notes.trim().length() > 500) {
+            return Result.fail("请填写 1 至 500 字的库存及订单核对说明");
+        }
+        long operator = UserHolder.getUser().getId();
+        KeyHolder audit = new GeneratedKeyHolder();
+        db.update(connection -> {
+            java.sql.PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO campaign_stock_review(voucher_id,operator_id,notes,db_stock,result) " +
+                    "SELECT s.voucher_id,?,?,s.stock,'UNLOCK_REQUESTED' FROM tb_seckill_voucher s WHERE s.voucher_id=?",
+                    Statement.RETURN_GENERATED_KEYS);
+            statement.setLong(1, operator);
+            statement.setString(2, notes.trim());
+            statement.setLong(3, id);
+            return statement;
+        }, audit);
+        long auditId = Objects.requireNonNull(audit.getKey()).longValue();
+        return tx.execute(status -> {
+            List<Map<String,Object>> rows = db.queryForList(
+                    "SELECT c.shop_id,c.status,s.stock FROM marketing_campaign c " +
+                    "JOIN tb_seckill_voucher s ON s.voucher_id=c.voucher_id WHERE c.voucher_id=? FOR UPDATE", id);
+            if (rows.isEmpty() || !canManage(((Number) rows.get(0).get("shop_id")).longValue())) {
+                db.update("UPDATE campaign_stock_review SET result='UNLOCK_DENIED' WHERE id=?", auditId);
+                return Result.fail("无权管理该活动");
+            }
+            Map<String,Object> row = rows.get(0);
+            String stock = row.get("stock").toString();
+            String redisStock = redis.opsForValue().get("seckill:stock:" + id);
+            boolean unlocked = false;
+            if ("PAUSED".equals(row.get("status")) && stock.equals(redisStock)) {
+                Long orders = db.queryForObject("SELECT COUNT(*) FROM tb_voucher_order WHERE voucher_id=?", Long.class, id);
+                unlocked = Long.valueOf(1).equals(redis.execute(UNLOCK_STOCK, Collections.emptyList(),
+                        Long.toString(id), stock, Objects.requireNonNull(orders).toString()));
+            }
+            db.update("UPDATE campaign_stock_review SET result=?,db_stock=?,redis_stock=? WHERE id=?",
+                    unlocked ? "UNLOCKED" : "UNLOCK_DENIED", Integer.valueOf(stock), redisStock, auditId);
+            return unlocked ? Result.ok() : Result.fail("解锁条件未满足，请核对暂停状态、库存、限购记录和订单队列");
+        });
     }
 
     @Transactional
@@ -132,11 +222,34 @@ public class CampaignService {
         return Result.ok();
     }
 
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public List<Map<String,Object>> batch(List<Long> ids) {
         if (ids.isEmpty() || ids.size() > 50) throw new IllegalArgumentException("最多查询 50 家门店");
         String marks = String.join(",", Collections.nCopies(ids.size(), "?"));
-        return db.queryForList(DETAIL + "WHERE c.shop_id IN (" + marks + ") AND c.status='PUBLISHED' " +
-                "AND v.status=1 AND s.end_time>NOW() ORDER BY v.id DESC",ids.toArray());
+        String filter = "WHERE c.shop_id IN (" + marks + ") AND c.status='PUBLISHED' " +
+                "AND v.status=1 AND s.end_time>NOW() ORDER BY v.id DESC";
+        if (ruleCache == null) return db.queryForList(DETAIL + filter, ids.toArray());
+        List<Map<String,Object>> rows = db.queryForList(BASE_FIELDS + LIVE_FIELDS + filter, ids.toArray());
+        Map<Long,Map<String,Object>> missing = new HashMap<>();
+        for (Map<String,Object> row : rows) {
+            long id = ((Number) row.get("id")).longValue();
+            String rules = ruleCache.get(((Number) row.get("shopId")).longValue(), id,
+                    ((Number) row.get("version")).intValue());
+            row.put("rules", rules);
+            if (rules == null) missing.put(id, row);
+        }
+        if (!missing.isEmpty()) {
+            String slots = String.join(",", Collections.nCopies(missing.size(), "?"));
+            db.query("SELECT id,rules FROM tb_voucher WHERE id IN (" + slots + ")", rs -> {
+                long id = rs.getLong(1);
+                String rules = rs.getString(2);
+                Map<String,Object> row = missing.get(id);
+                row.put("rules", rules);
+                ruleCache.put(((Number) row.get("shopId")).longValue(), id,
+                        ((Number) row.get("version")).intValue(), rules);
+            }, missing.keySet().toArray());
+        }
+        return rows;
     }
 
     public Result quote(Long id, long bill, LocalDate date) {

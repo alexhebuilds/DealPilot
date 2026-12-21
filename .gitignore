@@ -22,3 +22,7 @@
 nginx-1.18.0/logs/
 nginx-1.18.0/temp/
 nginx-1.18.0/html/hmdp/imgs/avatar_*
+/.qoder-office-docx-locks/
+*.docx
+/简历*.md
+/本机环境配置与排查.md

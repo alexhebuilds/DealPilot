@@ -9,6 +9,8 @@ spring:
     username: root
     password: ${SPRING_DATASOURCE_PASSWORD}
   redis:
+    connect-timeout: 2s
+    timeout: 3s
     host: localhost
     port: 6379
     password: ${SPRING_REDIS_PASSWORD:}

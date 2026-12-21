@@ -67,6 +67,13 @@ public class GuideApplication {
                 return;
             }
             try {
+                if (OrderInquiry.matches(q.text())) {
+                    send.accept("start","local");
+                    send.accept("tool","orderStatus");
+                    send.accept("text",OrderInquiry.answer(catalog,token,q.text()));
+                    send.accept("done",true);
+                    return;
+                }
                 send.accept("start","DeepSeek");
                 Conversation memory = history.computeIfAbsent(key, ignored -> new Conversation());
                 synchronized (memory) {

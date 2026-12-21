@@ -27,6 +27,13 @@ class Catalog {
         }
     }
 
+    String orderStatus(String token, long orderId) {
+        var response = api.get().uri("/voucher-order/{id}/status", orderId)
+                .header("authorization",token).retrieve().body(JsonNode.class);
+        if (response == null || !response.path("success").asBoolean()) return "UNKNOWN";
+        return response.path("data").asText("UNKNOWN");
+    }
+
     JsonNode get(String path) {
         var response = api.get().uri(path).retrieve().body(JsonNode.class);
         if (response == null || !response.path("success").asBoolean()) {

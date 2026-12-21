@@ -25,6 +25,19 @@ public class CampaignController {
     @PostMapping("/merchant/campaigns")
     public Result create(@RequestBody CampaignDraft draft) { return campaigns.create(draft); }
 
+    @GetMapping("/merchant/campaigns/{id}/stock-reviews")
+    public Result reviews(@PathVariable long id) { return campaigns.stockReviews(id); }
+
+    @PostMapping("/merchant/campaigns/{id}/stock-reviews")
+    public Result recordReview(@PathVariable long id, @RequestBody java.util.Map<String,String> body) {
+        return campaigns.recordStockReview(id, body.get("notes"));
+    }
+
+    @PostMapping("/merchant/campaigns/{id}/stock-unlock")
+    public Result unlock(@PathVariable long id, @RequestBody java.util.Map<String,String> body) {
+        return campaigns.unlockStock(id, body.get("notes"));
+    }
+
     @PostMapping("/merchant/campaigns/{id}/state")
     public Result change(@PathVariable Long id, @RequestParam int version, @RequestParam String target) {
         Result result = campaigns.change(id,version,target);

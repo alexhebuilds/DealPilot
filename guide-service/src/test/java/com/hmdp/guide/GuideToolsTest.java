@@ -51,7 +51,17 @@ class GuideToolsTest {
                 "[{\"id\":11,\"shopId\":1,\"rules\":\"仅限堂食\"}]"));
         assertEquals("仅限堂食",tools.explainVoucherRules(1,11).path("rules").asText());
         assertThrows(IllegalArgumentException.class,()->tools.explainVoucherRules(1,12));
-        assertEquals(4,ToolCallbacks.from(tools).length);
+        assertEquals(5,ToolCallbacks.from(tools).length);
+    }
+
+    @Test void openingHoursAreReadFromTheRequestedShop() throws Exception {
+        when(catalog.get("/shop/1")).thenReturn(mapper.readTree(
+                "{\"id\":1,\"name\":\"茶餐厅\",\"openHours\":\"09:00-21:00\"}"));
+        when(catalog.get("/shop/2")).thenReturn(mapper.readTree("{\"id\":2}"));
+        assertEquals("09:00-21:00", tools.shopHours(1).openHours());
+        assertEquals("未登记", tools.shopHours(2).openHours());
+        assertThrows(IllegalArgumentException.class, () -> tools.shopHours(0));
+        assertEquals(Set.of("shopHours"),GuideToolRouter.afterSuccess("附近哪家几点打烊","searchNearbyShops"));
     }
 
     @Test void voucherTimesUseShanghaiClock() throws Exception {

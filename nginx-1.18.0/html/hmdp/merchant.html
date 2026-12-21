@@ -13,7 +13,8 @@
 <template v-else>
 <section class="stats"><div><small>全部活动</small><strong>{{items.length}}</strong></div>
 <div><small>上架活动</small><strong>{{items.filter(i=>i.status==='PUBLISHED' && i.synced).length}}</strong></div>
-<div><small>已领取 / 张</small><strong>{{items.reduce((sum,i)=>sum+Number(i.issued),0)}}</strong></div></section>
+<div><small>已领取 / 张</small><strong>{{items.reduce((sum,i)=>sum+Number(i.issued),0)}}</strong></div>
+<div><small>库存待核对</small><strong>{{items.filter(i=>i.blocked).length}}</strong></div></section>
 <div class="line" style="margin-bottom:16px"><a :href="'shop-detail.html?id='+shop">查看顾客端 ↗</a>
 <div class="line"><button @click="reload" :disabled="busy">刷新数据</button><button class="primary" @click="open=!open">{{open?'收起表单':'＋ 新建活动'}}</button></div></div>
 <section v-if="open"><h2>新建代金券</h2><form @submit.prevent="create">
@@ -35,6 +36,20 @@
 <div class="line"><h2>{{v.title}}</h2><span class="tag">{{v.blocked ? '库存待核对' : v.synced ? names[v.status] : '等待同步'}}</span></div>
 <div class="line"><div><span class="money">¥{{yuan(v.payValue)}}</span> 抵 ¥{{yuan(v.actualValue)}} · 满 {{yuan(v.minSpend)}} 元可用</div>
 <b>已领取 {{v.issued}} 张　剩余 {{v.stock}} 张</b></div>
+<p v-if="v.blocked" class="notice">
+{{v.blockReason==='NO_STOCK' ? '数据库扣库存失败，已暂停受理。' : '库存入口已锁定，请核对订单和库存。'}}
+数据库余量 {{v.stock}} 张，Redis 余量 {{v.redisStock == null ? '未初始化' : v.redisStock+' 张'}}。
+</p>
+<div class="controls">
+<button :disabled="busy" @click="reviews(v)">查看库存核对记录</button>
+<button v-if="v.blocked" :disabled="busy" @click="recordReview(v)">记录库存核对</button>
+<button v-if="v.blockReason==='NO_STOCK' && v.status==='PAUSED'" :disabled="busy" @click="unlockStock(v)">复核后解除库存锁</button>
+</div>
+<section v-if="reviewId===v.id">
+<p v-if="!reviewRows.length">暂无记录。</p>
+<p v-for="r in reviewRows" :key="r.id">{{clock(r.createdAt)}} · 操作人 {{r.operatorId}}
+· 数据库 {{r.dbStock}} / Redis {{r.redisStock == null ? '缺失' : r.redisStock}} · {{reviewResult(r.result)}}<br>{{r.notes}}</p>
+</section>
 <p class="muted">抢购　{{clock(v.beginTime)}} 至 {{clock(v.endTime)}}</p>
 <p class="muted">用券　{{v.validFrom}} 至 {{v.validTo}}　周{{[...v.weekdays].map(d=>'一二三四五六日'[d-1]).join('、')}}</p>
 <p>{{v.rules}}</p>
@@ -42,7 +57,7 @@
 <button :disabled="busy" v-if="v.status!=='PUBLISHED'" class="primary" @click="change(v,'PUBLISHED')">{{v.status==='DRAFT'?'发布':'恢复发放'}}</button>
 <button :disabled="busy" v-else @click="change(v,'PAUSED')">暂停发放</button>
 <button :disabled="busy" class="danger" @click="change(v,'ENDED')">结束活动</button>
-<a v-if="v.status==='PUBLISHED' && v.synced" :href="'quote.html?shop='+shop+'&id='+v.id">试算优惠 →</a></div>
+<a v-if="v.status==='PUBLISHED' && v.synced && !v.blocked" :href="'quote.html?shop='+shop+'&id='+v.id">试算优惠 →</a></div>
 </article></template></main>
 <script src="js/vue.js"></script><script src="marketing.js"></script>
 <script>
@@ -51,7 +66,7 @@ function defaults(){
     beginTime:localDate(),endTime:localDate(7),validFrom:localDate().slice(0,10),
     validTo:localDate(14).slice(0,10),rules:"仅限堂食，不找零。"};
 }
-new Vue({el:"#app",data:{local:location.origin==="http://127.0.0.1:8080",shops:[],shop:null,items:[],message:"",
+new Vue({el:"#app",data:{local:location.origin==="http://127.0.0.1:8080",shops:[],shop:null,items:[],message:"",reviewId:null,reviewRows:[],
   busy:false,open:false,form:defaults(),days:[1,2,3,4,5,6,7],names:{DRAFT:"草稿",PUBLISHED:"已发布",PAUSED:"已暂停",ENDED:"已结束"}},
   created(){if(sessionStorage.getItem("merchantToken") || sessionStorage.getItem("token")) this.run(this.load)},
   methods:{
@@ -65,7 +80,18 @@ new Vue({el:"#app",data:{local:location.origin==="http://127.0.0.1:8080",shops:[
     async load(){this.shops=await request("/merchant/shops");if(!this.shops.length)throw Error("当前账号没有可管理的门店");
       this.shop=this.shops[0].id;await this.list()},
     async list(){this.items=await request("/merchant/campaigns?shopId="+this.shop)},
-    reload(){this.items=[];this.run(this.list)},
+    reload(){this.items=[];this.reviewId=null;this.reviewRows=[];this.run(this.list)},
+    async loadReviews(v){this.reviewRows=await request("/merchant/campaigns/"+v.id+"/stock-reviews");this.reviewId=v.id},
+    reviews(v){this.run(()=>this.loadReviews(v))},
+    reviewResult(result){return {LOCK_RETAINED:"保留库存锁",UNLOCKED:"已解除库存锁",
+      UNLOCK_DENIED:"解锁条件未满足",UNLOCK_REQUESTED:"已发起解锁，结果待核查"}[result] || result},
+    unlockStock(v){const notes=prompt("请填写订单、限购记录和两侧库存的核对结果。解锁后活动仍暂停。");
+      if(notes===null)return;
+      this.run(async()=>{await request("/merchant/campaigns/"+v.id+"/stock-unlock",{notes});
+        await this.list();await this.loadReviews(v)})},
+    recordReview(v){const notes=prompt("填写库存和订单核对说明，保存后仍保留库存锁。");
+      if(notes===null)return;
+      this.run(async()=>{await request("/merchant/campaigns/"+v.id+"/stock-reviews",{notes});await this.loadReviews(v)})},
     create(){this.run(async()=>{const f=this.form;await request("/merchant/campaigns",{shopId:this.shop,title:f.title,
       payValue:cents(f.pay),actualValue:cents(f.face),minSpend:cents(f.minimum),stock:f.stock,beginTime:f.beginTime,
       endTime:f.endTime,validFrom:f.validFrom,validTo:f.validTo,weekdays:this.days.slice().sort().join(""),rules:f.rules});
