@@ -1,0 +1,101 @@
+{
+  "jarSha256": "fdb9c3bbc4b11222bdb3cc2938f982f789100fa3eb9b09b18189b12b3d09610f",
+  "persistence": "AOF always",
+  "admitted": {
+    "orders": [],
+    "db_stock": 2,
+    "redis_stock": 0,
+    "buyers": [
+      "43",
+      "44"
+    ],
+    "receipts": [
+      "PROCESSING",
+      "PROCESSING"
+    ],
+    "pending": 0,
+    "delivered": false,
+    "review": 0,
+    "blocked": 0
+  },
+  "beforeCrash": {
+    "orders": [
+      "80102\t44"
+    ],
+    "db_stock": 1,
+    "redis_stock": 0,
+    "buyers": [
+      "43",
+      "44"
+    ],
+    "receipts": [
+      "PROCESSING",
+      "PROCESSING"
+    ],
+    "pending": 2,
+    "delivered": true,
+    "review": 0,
+    "blocked": 0
+  },
+  "restored": {
+    "orders": [
+      "80102\t44"
+    ],
+    "db_stock": 1,
+    "redis_stock": 0,
+    "buyers": [
+      "43",
+      "44"
+    ],
+    "receipts": [
+      "PROCESSING",
+      "PROCESSING"
+    ],
+    "pending": 2,
+    "delivered": true,
+    "review": 0,
+    "blocked": 0
+  },
+  "recovered": {
+    "orders": [
+      "80101\t43",
+      "80102\t44"
+    ],
+    "db_stock": 0,
+    "redis_stock": 0,
+    "buyers": [
+      "43",
+      "44"
+    ],
+    "receipts": [
+      "SUCCESS",
+      "SUCCESS"
+    ],
+    "pending": 0,
+    "delivered": true,
+    "review": 0,
+    "blocked": 0
+  },
+  "recoverySeconds": 28.439,
+  "duplicates": {
+    "orders": [
+      "80101\t43",
+      "80102\t44"
+    ],
+    "db_stock": 0,
+    "redis_stock": 0,
+    "buyers": [
+      "43",
+      "44"
+    ],
+    "receipts": [
+      "SUCCESS",
+      "SUCCESS"
+    ],
+    "pending": 0,
+    "delivered": true,
+    "review": 0,
+    "blocked": 0
+  },
+  "repeatBuyersRejected": true
+}

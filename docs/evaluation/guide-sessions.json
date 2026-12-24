@@ -1,0 +1,24 @@
+{
+  "jarSha256": "6b13dd54599d079130b3c23a7d8d082b04118024b2a439f485feda907c3e9769",
+  "checks": [
+    "write_A",
+    "read_B",
+    "reference_B",
+    "reject_concurrent_A",
+    "commit_B",
+    "read_A",
+    "reject_mid_turn_A",
+    "reject_offline_A",
+    "reject_offline_B",
+    "restore_B",
+    "rewrite_A",
+    "confirm_B",
+    "auth_503_to_503",
+    "auth_failure_envelope_to_503",
+    "auth_401_to_401",
+    "auth_recovered_A"
+  ],
+  "redisReadyToReadSeconds": 0.446,
+  "catalog": "synthetic",
+  "model": "disabled"
+}

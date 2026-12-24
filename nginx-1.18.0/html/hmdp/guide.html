@@ -23,7 +23,8 @@
 <span v-if="turn.quote.saving>0">省 ¥{{money(turn.quote.saving)}}</span><span v-else>直接付款更合适或同价</span></div>
 <div class="answer">{{turn.answer.replace(/\*\*/g,'')}}</div>
 <div v-for="c in turn.refs" class="ref">
-<details v-if="c.hits"><summary>查看相关条款 · 券 #{{c.id}} · 活动版本 {{c.version}}</summary>
+<strong v-if="c.conflict" role="alert">这张券的规则互相矛盾，请向商家核实后再使用。</strong>
+<details v-if="c.hits" :open="!!c.conflict"><summary>查看相关条款 · 券 #{{c.id}} · 活动版本 {{c.version}}</summary>
 <p v-for="h in c.hits"><strong>{{h.section}}</strong>　{{h.text}}</p></details>
 <p v-else>券 #{{c.id}} · 规则原文　{{c.rules}}</p></div>
 <small v-if="busy && i===turns.length-1 && !turn.answer">正在查询…</small>
@@ -32,5 +33,6 @@
 <form @submit.prevent="send"><textarea rows="2" v-model="text" maxlength="500" aria-label="导购问题" placeholder="输入想吃的、人数或预算…" @keydown.enter.exact.prevent="send"></textarea>
 <button v-if="busy" type="button" @click="cancel">停止</button>
 <button v-else :disabled="!text.trim()">{{logged?'发送':'登录并发送'}}</button></form>
-<small>查单请输入“查订单”加订单号，由本机服务处理。其他问题及必要的公开店券数据会发送至 DeepSeek，请勿填写个人信息。{{logged?'':'登录并发送会使用本机演示消费者账号。'}}</small></footer>
+<small>输入“保存偏好”保留本对话人数和总预算 7 天，修改后需重新保存。可输入“查看偏好”或“清除偏好”。新对话不沿用。</small>
+<small>“查订单”加订单号、我的收藏和偏好指令由本机处理。导购问题、偏好摘要和必要的公开店券数据会发送至 DeepSeek，请勿填写个人信息。{{logged?'':'登录并发送会使用本机演示消费者账号。'}}</small></footer>
 </main><script src="js/vue.js"></script><script src="guide.js"></script></body></html>

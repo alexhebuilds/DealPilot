@@ -1,15 +1,15 @@
 let controller;
-const labels = {searchNearbyShops:"查门店",listShopVouchers:"查活动",explainVoucherRules:"核对规则",calculateVoucherCost:"算实付",shopHours:"查营业时间",orderStatus:"本人订单查询"};
+const labels = {searchNearbyShops:"查门店",listShopVouchers:"查活动",explainVoucherRules:"核对规则",calculateVoucherCost:"算实付",shopHours:"查营业时间",orderStatus:"本人订单查询",favorites:"本人收藏查询"};
 new Vue({
   el:"#app",
   data:{
     text:"",busy:false,notice:"",logged:!!sessionStorage.getItem("token"),
-    conversation:crypto.randomUUID(),turns:[],
+    conversation:sessionStorage.getItem("guide:conversation")||crypto.randomUUID(),turns:[],
     examples:["103茶餐厅今天账单168元，用双人餐券能省多少？","附近两公里，两个人总预算180元，有哪些餐厅？","103茶餐厅几点打烊？","查询我的抢券订单"]
   },
   methods:{
     money(value){return (value/100).toFixed(2)},
-    reset(){this.turns=[];this.conversation=crypto.randomUUID();this.notice="";this.text=""},
+    reset(){this.turns=[];this.conversation=crypto.randomUUID();sessionStorage.removeItem("guide:conversation");this.notice="";this.text=""},
     cancel(){if(controller)controller.abort()},
     event(turn,block){
       const lines=block.split("\n");
@@ -27,7 +27,9 @@ new Vue({
     async send(){
       if(this.busy||!this.text.trim())return;
       const q=this.text.trim();
+      sessionStorage.setItem("guide:conversation",this.conversation);
       this.busy=true;this.notice="";controller=new AbortController();
+      let turn;
       try{
         let token=sessionStorage.getItem("token");
         if(!token){
@@ -43,8 +45,8 @@ new Vue({
         if(res.status===401){sessionStorage.removeItem("token");this.logged=false;throw Error("登录已过期，请重新发送")}
         if(res.status===429)throw Error("每分钟最多10次，请稍后再试");
         if(!res.ok)throw Error("导购服务暂不可用");
-        this.text="";
-        const turn={q,steps:[],shops:[],vouchers:[],refs:[],quote:null,answer:"",done:false,local:false};
+        if(this.text.trim()===q)this.text="";
+        turn={q,steps:[],shops:[],vouchers:[],refs:[],quote:null,answer:"",done:false,local:false};
         this.turns.push(turn);
         const reader=res.body.getReader(),decoder=new TextDecoder();
         let buffer="";
@@ -58,7 +60,14 @@ new Vue({
           this.$nextTick(()=>window.scrollTo(0,document.body.scrollHeight));
         }
         if(!turn.done)throw Error("连接中断，请重新提问");
-      }catch(e){this.notice=e.name==="AbortError"?"已停止接收回答":e.message}
+      }catch(e){
+        if(turn && !turn.done){
+          const index=this.turns.indexOf(turn);
+          if(index>=0)this.turns.splice(index,1);
+          if(!this.text.trim())this.text=q;
+        }
+        this.notice=e.name==="AbortError"?"已停止接收回答":e.message;
+      }
       finally{this.busy=false;controller=null}
     }
   }

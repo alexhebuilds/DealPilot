@@ -5,11 +5,14 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmdp.dto.Result;
 import com.hmdp.entity.SeckillVoucher;
 import com.hmdp.entity.VoucherOrder;
+import com.hmdp.event.OrderEventOutbox;
 import com.hmdp.mapper.VoucherOrderMapper;
 import com.hmdp.service.ISeckillVoucherService;
 import com.hmdp.service.IVoucherOrderService;
 import com.hmdp.utils.RedisIdWorker;
 import com.hmdp.utils.UserHolder;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -30,6 +33,8 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     private RedisIdWorker redisIdWorker;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Autowired
+    private ObjectProvider<OrderEventOutbox> orderEventOutbox;
 
     private static final DefaultRedisScript<Long> ADMIT = new DefaultRedisScript<>();
     static {
@@ -89,6 +94,8 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
                 .gt(SeckillVoucher::getStock, 0).setSql("stock=stock-1"));
         if (!deducted) return Outcome.NO_STOCK;
         if (!save(order)) throw new IllegalStateException("订单保存失败");
+        OrderEventOutbox outbox = orderEventOutbox.getIfAvailable();
+        if (outbox != null) outbox.enqueueOrderCreated(order);
         return Outcome.SUCCESS;
     }
 }

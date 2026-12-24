@@ -47,7 +47,7 @@ def start_redis(stack, port, secret):
     raise TimeoutError("WSL Redis")
 
 
-def checkout(client, http, db, peer, shutdown_redis):
+def checkout(client, http, db, peer, shutdown_redis, skip_notification):
     subprocess.run(["mysql", "--no-defaults", "-h", "127.0.0.1", "-P", str(db),
                     "-u", "root", "smoke"], check=True, input=b"""
         INSERT INTO tb_user(id,phone) VALUES (42,'00000000042'),(43,'00000000043');
@@ -105,6 +105,20 @@ def checkout(client, http, db, peer, shutdown_redis):
     mysql = ["mysql", "--no-defaults", "-h", "127.0.0.1", "-P", str(db),
              "-u", "root", "-N", "smoke"]
     if peer is not None:
+        subprocess.run(mysql, check=True, input=b"UPDATE tb_shop SET name='missed' WHERE id=1;")
+        skip_notification()
+        started = time.monotonic()
+        if request("shop/1", buyer, port=http)["name"] != "missed":
+            raise RuntimeError("Writer did not observe updated data")
+        stale = 0
+        while request("shop/1", buyer, port=peer)["name"] != "missed":
+            stale += 1
+            if time.monotonic() - started > 14:
+                raise RuntimeError("Peer TTL failed to clear stale entry")
+            time.sleep(.1)
+        if not stale:
+            raise RuntimeError("Missed notification was not reproduced")
+        print("Peer missed notification, recovery seconds", round(time.monotonic()-started,3), flush=True)
         subprocess.run(mysql, check=True, input=b"""
             CREATE TRIGGER fail_pause BEFORE UPDATE ON marketing_campaign
             FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='isolated rollback';

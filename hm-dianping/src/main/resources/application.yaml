@@ -22,6 +22,30 @@ spring:
         time-between-eviction-runs: 10s
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      group-id: hmdp-order-event-audit
+    listener:
+      ack-mode: manual_immediate
+hmdp:
+  kafka:
+    enabled: true
+    order-topic: hmdp.order.events
+    consumer-group: hmdp-order-event-audit
+    publish-delay-ms: 1000
+    batch-size: 50
 mybatis-plus:
   type-aliases-package: com.hmdp.entity # 别名扫描包
 logging:

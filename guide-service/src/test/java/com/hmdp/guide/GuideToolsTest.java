@@ -9,17 +9,65 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class GuideToolsTest {
+    @Test void listingDoesNotSelectOneSideOfAConflict() throws Exception {
+        var rows=mapper.readTree("[{\"id\":11,\"version\":3,\"rules\":\"允许携带宠物。禁止携带宠物。\"}]");
+        when(catalog.get(anyString())).thenReturn(rows);
+        var index=mock(RuleIndex.class);
+        var guide=new GuideTools(catalog,(t,d)->events.add(t),index,"第二家有哪些券？");
+        assertFalse(guide.listShopVouchers(1).get(0).has("rules"));
+        assertEquals(List.of("voucher_card"),events);
+        verifyNoInteractions(index);
+        assertTrue(rows.get(0).has("rules"));
+        var followup=new GuideTools(catalog,(t,d)->events.add(t),index,"这家有哪些券，能带狗吗？");
+        assertEquals("规则冲突",followup.listShopVouchers(1).get(0).path("evidenceStatus").asText());
+        assertEquals(List.of("voucher_card","voucher_card","citation"),events);
+    }
+    @Test void scopedExceptionsAreNotUnconditionalConflicts() {
+        assertTrue(RuleConflict.find("工作日允许携带宠物。节假日禁止携带宠物。","可以带猫吗").isEmpty());
+        assertTrue(RuleConflict.find("需要预约。无需预约。","停车免费吗").isEmpty());
+        assertEquals(2,RuleConflict.find("需要预约；无需预约","有哪些规则").size());
+        assertEquals(2,RuleConflict.find("支持外带。禁止外带。","能打包吗").size());
+    }
     final ObjectMapper mapper = new ObjectMapper();
     final Catalog catalog = mock(Catalog.class);
     final List<String> events = new ArrayList<>();
     final GuideTools tools = new GuideTools(catalog,(type,data) -> events.add(type));
+
+    @Test void conflictingRulesSurviveMissingOrOneSidedRetrieval() throws Exception {
+        var rows=mapper.readTree("[{\"id\":11,\"version\":3,\"rules\":\"允许携带宠物。仅限堂食。禁止携带宠物。\"}]");
+        when(catalog.get(anyString())).thenAnswer(i->rows.deepCopy());
+        for (RuleIndex index : new RuleIndex[]{null,mock(RuleIndex.class)}) {
+            if (index!=null) when(index.lookupBatch(anyList(),anyString(),any())).thenReturn(
+                    mapper.readTree("{\"11\":[{\"text\":\"允许携带宠物\"}]}"));
+            var refs=new ArrayList<Object>();
+            var guide=new GuideTools(catalog,(type,data)->{if(type.equals("citation")) refs.add(data);},index,"可以带狗吗");
+            var answer=guide.explainVoucherRules(1,11);
+            assertEquals("规则冲突",answer.path("evidenceStatus").asText());
+            assertEquals(2,answer.path("passages").size());
+            assertEquals("商户规则第3条",answer.path("passages").get(1).path("section").asText());
+            assertEquals(1,refs.size());
+            assertTrue(mapper.valueToTree(refs.get(0)).path("conflict").asBoolean());
+        }
+    }
+
+    @Test void noAnswerSuppressesUnrelatedCitationButKeepsCard() throws Exception {
+        var rows = mapper.readTree("[{\"id\":11,\"version\":2,\"rules\":\"只限堂食\"}]");
+        when(catalog.get("/voucher/batch?shopIds=1")).thenReturn(rows);
+        var index = mock(RuleIndex.class);
+        when(index.lookupBatch(anyList(),eq("停车吗"),any())).thenReturn(mapper.readTree("{\"11\":[]}"));
+        var guide = new GuideTools(catalog,(type,data)->events.add(type),index,"停车吗");
+        var answer = guide.explainVoucherRules(1,11);
+        assertEquals("规则未说明",answer.path("evidenceStatus").asText());
+        assertFalse(answer.has("rules"));
+        assertEquals(List.of("voucher_card"),events);
+    }
 
     @Test void explainOnlySelectedCard() throws Exception {
         var rows = mapper.readTree("[{\"id\":11},{\"id\":12}]");
         when(catalog.get("/voucher/batch?shopIds=1")).thenReturn(rows);
         var index = mock(RuleIndex.class);
         new GuideTools(catalog,(type,data)->events.add(type),index,"周末").explainVoucherRules(1,12);
-        verify(index).lookupBatch(List.of(rows.get(1)),"周末");
+        verify(index).lookupBatch(eq(List.of(rows.get(1))),eq("周末"),any(GuideDeadline.class));
         assertEquals(List.of("voucher_card","citation"),events);
     }
 

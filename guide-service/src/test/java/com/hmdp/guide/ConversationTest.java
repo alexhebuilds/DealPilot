@@ -6,6 +6,74 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConversationTest {
+    @Test void asynchronousSummaryOnlyIncludesUserTopics() throws Exception {
+        var c = new Conversation();
+        c.finish("火锅停车 3人预算200元","库存99张");
+        for(int i=0;i<3;i++) c.finish("继续","好的");
+        for(int i=0;i<100;i++) {
+            var messages = new ArrayList<Message>();
+            c.appendPromptContext(messages,"",false,true);
+            String summary = messages.get(0).getText();
+            if (summary.contains("火锅")) {
+                assertTrue(summary.contains("停车"));
+                assertFalse(summary.contains("99"));
+                assertEquals(6,c.recent().size());
+                return;
+            }
+            Thread.sleep(10);
+        }
+        fail("summary not ready");
+    }
+    @Test void lastExplicitPreferenceWinsInEitherOrder() {
+        Conversation c = new Conversation();
+        assertTrue(c.context("预算300元，后来预算不限，4人，人数未定").contains("人数：；总预算：；"));
+        assertTrue(c.context("人数未定，最后3个人，预算不限，最后总预算 260 元").contains("人数：3人；总预算：260元；"));
+        c.finish("总预算从260元改到 350 元，人数改为 5 位","好");
+        assertTrue(c.context("人均预算80，账单160元，券面额100元").contains("人数：5人；总预算：350元；"));
+        assertTrue(c.context("预算 350 元改成 280 元").contains("总预算：280元"));
+        assertTrue(c.context("每人预算100元，人均预算不限").contains("总预算：280元"));
+        assertTrue(c.context("人均 预算90元，第二位半价吗").contains("人数：5人；总预算：280元"));
+        assertTrue(c.context("每人 预算不限，人数不确定").contains("人数：；总预算：280元"));
+    }
+
+    @Test void referencesFollowDisplayedOrderAndDoNotReuseInvalidSelections() {
+        Conversation c = new Conversation();
+        var a = new GuideTools.Shop(10,"甲",60,100,"");
+        var b = new GuideTools.Shop(20,"乙",50,200,"");
+        c.observe("shop_card",a);
+        c.observe("shop_card",b);
+        c.finish("查店","");
+        assertTrue(c.context("第二家").contains("指代门店：乙"));
+        c.observe("tool","searchNearbyShops");
+        c.observe("shop_card",b);
+        c.observe("shop_card",a);
+        c.finish("重新排序","");
+        c.context("这家有券吗");
+        assertTrue(c.needsChoice());
+        assertTrue(c.context("第二家").contains("指代门店：甲"));
+        c.context("第九家");
+        assertTrue(c.needsChoice());
+        c.context("这家什么时候开门");
+        assertTrue(c.needsChoice());
+        assertTrue(c.context("第一家").contains("指代门店：乙"));
+        assertFalse(c.needsChoice());
+        c.context("第一家还是第二家");
+        assertTrue(c.needsChoice());
+    }
+
+    @Test void invalidShopAlsoClearsTheImplicitCoupon() {
+        Conversation c = new Conversation();
+        c.observe("shop_card",new GuideTools.Shop(10,"甲",60,100,""));
+        c.observe("voucher_card",new com.fasterxml.jackson.databind.ObjectMapper()
+                .createObjectNode().put("shopId",10).put("id",11));
+        c.finish("查店和券","");
+        assertTrue(c.context("这家这张券").contains("指代门店：甲"));
+        c.context("第九家");
+        c.context("这张券还能用吗");
+        assertTrue(c.needsChoice());
+        assertTrue(c.context("第一家这张券").contains("券ID=11"));
+    }
+
     @Test void promptContextAllowsIndependentHistoryAndSummary() {
         Conversation conversation = new Conversation();
         conversation.finish("两个人，预算180元","好的");

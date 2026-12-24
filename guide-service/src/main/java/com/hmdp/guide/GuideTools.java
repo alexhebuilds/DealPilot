@@ -5,6 +5,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.time.LocalDate;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -17,6 +18,7 @@ public class GuideTools {
     private final BiConsumer<String,Object> emit;
     private final RuleIndex index;
     private final String query;
+    private final GuideDeadline deadline;
     private final Map<String,JsonNode> evidence = new HashMap<>();
     private final Set<String> sent = new HashSet<>();
 
@@ -25,6 +27,11 @@ public class GuideTools {
     }
 
     GuideTools(Catalog catalog, BiConsumer<String,Object> emit, RuleIndex index, String query) {
+        this(catalog,emit,index,query,new GuideDeadline(Duration.ofSeconds(42)));
+    }
+
+    GuideTools(Catalog catalog, BiConsumer<String,Object> emit, RuleIndex index, String query, GuideDeadline deadline) {
+        this.deadline = deadline;
         this.index = index;
         this.query = query;
         this.catalog = catalog;
@@ -38,7 +45,7 @@ public class GuideTools {
     @Tool(description="按门店ID查询商户登记的营业时间，未登记时不得推测开门或打烊时间。")
     public Hours shopHours(@ToolParam(description="已查询到的门店ID，103茶餐厅为1") long shopId) {
         if (shopId <= 0) throw new IllegalArgumentException("门店编号无效");
-        JsonNode row = catalog.get("/shop/" + shopId);
+        JsonNode row = deadline.tool().read(() -> catalog.get("/shop/" + shopId));
         if (row.path("id").asLong() != shopId) throw new IllegalArgumentException("门店信息不匹配");
         String hours = row.path("openHours").asText("").strip();
         return new Hours(shopId, row.path("name").asText(), hours.isEmpty() ? "未登记" : hours);
@@ -59,8 +66,10 @@ public class GuideTools {
             default -> throw new IllegalArgumentException("演示库只支持美食和KTV");
         };
         List<Shop> candidates = new ArrayList<>();
+        var limit = deadline.tool();
         for (int page = 1; page <= 5; page++) {
-            JsonNode rows = catalog.get("/shop/of/type?typeId="+type+"&current="+page);
+            String path = "/shop/of/type?typeId="+type+"&current="+page;
+            JsonNode rows = limit.read(() -> catalog.get(path));
             for (JsonNode row : rows) {
                 int price = row.path("avgPrice").asInt();
                 String name = row.path("name").asText();
@@ -90,21 +99,25 @@ public class GuideTools {
 
     private JsonNode vouchers(long shopId, Long selected) {
         if (shopId <= 0) throw new IllegalArgumentException("门店编号无效");
-        JsonNode rows = catalog.get("/voucher/batch?shopIds="+shopId);
+        boolean listing = selected == null && query.strip().matches(
+                "(?:请问|帮我看看|看看)?(?:第[一二三四五六七八九十0-9]+家|这家|那家|门店\\s*\\d+|店号\\s*\\d+)?"
+                + "(?:现在|目前)?(?:有哪些|有什么|有)(?:优惠券|代金券|券|优惠)(?:吗|呢)?[？?。]*");
+        var limit = deadline.tool();
+        JsonNode rows = limit.read(() -> catalog.get("/voucher/batch?shopIds="+shopId));
         var filtered = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
         List<JsonNode> pending = new ArrayList<>();
         for (JsonNode row : rows) {
             if (selected != null && row.path("id").asLong() != selected) continue;
-            filtered.add(row);
+            filtered.add(row.deepCopy());
             String key = row.path("id").asLong()+":"+row.path("version").asInt();
             if (!evidence.containsKey(key) && pending.size()<10) pending.add(row);
         }
-        if (index != null && !pending.isEmpty()) {
-            JsonNode batch = index.lookupBatch(pending,query);
+        if (!listing && index != null && !pending.isEmpty()) {
+            JsonNode batch = index.lookupBatch(pending,query,limit);
             for (JsonNode row : pending) {
                 String id = row.path("id").asText();
                 JsonNode hits = batch == null ? null : batch.get(id);
-                if (hits != null && hits.isArray() && !hits.isEmpty())
+                if (hits != null && hits.isArray())
                     evidence.put(id+":"+row.path("version").asInt(),hits);
             }
         }
@@ -118,11 +131,30 @@ public class GuideTools {
             }
             long id = row.path("id").asLong();
             if (sent.add("voucher"+id)) emit.accept("voucher_card",row.deepCopy());
-            if (index != null && row instanceof ObjectNode obj) {
+            if (row instanceof ObjectNode obj) {
+                // Keep full terms on the voucher card. A list request has no rule to rank.
+                if (listing) {
+                    obj.remove("rules");
+                    continue;
+                }
                 String revision = id + ":" + row.path("version").asInt();
+                var conflict = RuleConflict.find(row.path("rules").asText(""),query);
+                if (!conflict.isEmpty()) {
+                    obj.set("passages",conflict);
+                    obj.put("evidenceStatus","规则冲突");
+                    obj.remove("rules");
+                    if (sent.add("source"+revision)) emit.accept("citation",Map.of("id",id,
+                            "version",row.path("version").asInt(),"hits",conflict,"conflict",true));
+                    continue;
+                }
                 JsonNode hits = evidence.get(revision);
                 if (hits != null) {
                     obj.set("passages",hits);
+                    if (hits.isEmpty()) {
+                        obj.remove("rules");
+                        obj.put("evidenceStatus","规则未说明");
+                        continue;
+                    }
                     if (row.path("rules").asText().length() > 160) obj.remove("rules");
                     if (sent.add("source"+revision)) emit.accept("citation",Map.of("id",id,
                             "version",row.path("version").asInt(),"hits",hits));
@@ -148,7 +180,8 @@ public class GuideTools {
             @ToolParam(description="整单账单金额，分，例如168元传16800") long billFen,
             @ToolParam(description="到店日期 yyyy-MM-dd") String date) {
         if (voucherId <= 0 || billFen < 1 || billFen > 100000000) throw new IllegalArgumentException("金额或券编号无效");
-        JsonNode result = catalog.get("/voucher/"+voucherId+"/quote?bill="+billFen+"&date="+LocalDate.parse(date));
+        String path = "/voucher/"+voucherId+"/quote?bill="+billFen+"&date="+LocalDate.parse(date);
+        JsonNode result = deadline.tool().read(() -> catalog.get(path));
         emit.accept("quote",result);
         return result;
     }

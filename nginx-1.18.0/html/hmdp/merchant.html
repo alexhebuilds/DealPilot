@@ -84,6 +84,7 @@ new Vue({el:"#app",data:{local:location.origin==="http://127.0.0.1:8080",shops:[
     async loadReviews(v){this.reviewRows=await request("/merchant/campaigns/"+v.id+"/stock-reviews");this.reviewId=v.id},
     reviews(v){this.run(()=>this.loadReviews(v))},
     reviewResult(result){return {LOCK_RETAINED:"保留库存锁",UNLOCKED:"已解除库存锁",
+      BUYER_MISMATCH:"领券人和限购记录不一致",REVIEW_CHANGED:"核对期间记录已变更",
       UNLOCK_DENIED:"解锁条件未满足",UNLOCK_REQUESTED:"已发起解锁，结果待核查"}[result] || result},
     unlockStock(v){const notes=prompt("请填写订单、限购记录和两侧库存的核对结果。解锁后活动仍暂停。");
       if(notes===null)return;

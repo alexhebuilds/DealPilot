@@ -1,0 +1,289 @@
+[ {
+  "question" : "两人总预算180元，附近2公里找美食，按距离列出所有门店",
+  "ms" : 519,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "青禾小馆、听雨面馆",
+  "evidencePass" : true,
+  "tools" : [ "searchNearbyShops" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/of/type?typeId=1&current=1" ],
+  "routed" : false,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家几点打烊？",
+  "ms" : 24,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "21:45打烊",
+  "evidencePass" : true,
+  "tools" : [ "shopHours" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/62" ],
+  "routed" : false,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家有哪些券？",
+  "ms" : 21,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "听雨双人券",
+  "evidencePass" : true,
+  "tools" : [ "listShopVouchers" ],
+  "citations" : [ ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : false,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "这张券允许带狗吗？请核对规则",
+  "ms" : 100,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "条款冲突，请核实",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ {
+    "id" : 862,
+    "conflict" : true,
+    "hits" : [ {
+      "section" : "商户规则第1条",
+      "text" : "允许携带宠物"
+    }, {
+      "section" : "商户规则第2条",
+      "text" : "禁止携带宠物"
+    } ],
+    "version" : 3
+  } ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : false,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "两人总预算180元，附近2公里找美食，按距离列出所有门店",
+  "ms" : 57,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "青禾小馆、听雨面馆",
+  "evidencePass" : true,
+  "tools" : [ "searchNearbyShops" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/of/type?typeId=1&current=1" ],
+  "routed" : true,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家几点打烊？",
+  "ms" : 25,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "21:45打烊",
+  "evidencePass" : true,
+  "tools" : [ "shopHours" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/62" ],
+  "routed" : true,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家有哪些券？",
+  "ms" : 25,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "听雨双人券",
+  "evidencePass" : true,
+  "tools" : [ "listShopVouchers" ],
+  "citations" : [ ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : true,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "这张券允许带狗吗？请核对规则",
+  "ms" : 31,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "条款冲突，请核实",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ {
+    "id" : 862,
+    "conflict" : true,
+    "hits" : [ {
+      "section" : "商户规则第1条",
+      "text" : "允许携带宠物"
+    }, {
+      "section" : "商户规则第2条",
+      "text" : "禁止携带宠物"
+    } ],
+    "version" : 3
+  } ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : true,
+  "scenario" : 1,
+  "mode" : "scripted"
+}, {
+  "question" : "门店62券862的开瓶费具体多少钱？核对原文",
+  "ms" : 23,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "开瓶费金额未说明",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : true,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "这张券包间最低消费是多少？",
+  "ms" : 23,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "包间最低消费360元",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ {
+    "version" : 3,
+    "id" : 862,
+    "hits" : [ {
+      "section" : "商户规则第4条",
+      "text" : "包间最低消费360元"
+    } ]
+  } ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : true,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "改成4个人，总预算200元，重新查附近2公里的美食，只列预算内的店名",
+  "ms" : 21,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "青禾小馆",
+  "evidencePass" : true,
+  "tools" : [ "searchNearbyShops" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/of/type?typeId=1&current=1" ],
+  "routed" : true,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家几点开门？",
+  "ms" : 0,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "请按最近展示的门店顺序，指定一家有效的门店。",
+  "evidencePass" : true,
+  "tools" : [ ],
+  "citations" : [ ],
+  "reads" : [ ],
+  "routed" : true,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "那第一家几点开门？",
+  "ms" : 25,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "09:15开门",
+  "evidencePass" : true,
+  "tools" : [ "shopHours" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/61" ],
+  "routed" : true,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "门店62券862的开瓶费具体多少钱？核对原文",
+  "ms" : 21,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "开瓶费金额未说明",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : false,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "这张券包间最低消费是多少？",
+  "ms" : 20,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "包间最低消费360元",
+  "evidencePass" : true,
+  "tools" : [ "explainVoucherRules" ],
+  "citations" : [ {
+    "version" : 3,
+    "id" : 862,
+    "hits" : [ {
+      "section" : "商户规则第4条",
+      "text" : "包间最低消费360元"
+    } ]
+  } ],
+  "reads" : [ "/voucher/batch?shopIds=62" ],
+  "routed" : false,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "改成4个人，总预算200元，重新查附近2公里的美食，只列预算内的店名",
+  "ms" : 9,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "青禾小馆",
+  "evidencePass" : true,
+  "tools" : [ "searchNearbyShops" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/of/type?typeId=1&current=1" ],
+  "routed" : false,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "第二家几点开门？",
+  "ms" : 0,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "请按最近展示的门店顺序，指定一家有效的门店。",
+  "evidencePass" : true,
+  "tools" : [ ],
+  "citations" : [ ],
+  "reads" : [ ],
+  "routed" : false,
+  "scenario" : 2,
+  "mode" : "scripted"
+}, {
+  "question" : "那第一家几点开门？",
+  "ms" : 7,
+  "done" : true,
+  "degraded" : false,
+  "pass" : true,
+  "answer" : "09:15开门",
+  "evidencePass" : true,
+  "tools" : [ "shopHours" ],
+  "citations" : [ ],
+  "reads" : [ "/shop/61" ],
+  "routed" : false,
+  "scenario" : 2,
+  "mode" : "scripted"
+} ]

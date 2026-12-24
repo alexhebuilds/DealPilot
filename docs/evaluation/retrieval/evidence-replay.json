@@ -1,0 +1,666 @@
+{
+  "summary": {
+    "size": 40,
+    "methods": {
+      "lexical": {
+        "top1": "18/26",
+        "unrelated": "0/12",
+        "top1Percent": 69.23,
+        "abstainPercent": 100
+      },
+      "semantic": {
+        "top1": "22/26",
+        "unrelated": "12/12",
+        "top1Percent": 84.62,
+        "abstainPercent": 0
+      },
+      "hybrid": {
+        "top1": "23/26",
+        "unrelated": "12/12",
+        "top1Percent": 88.46,
+        "abstainPercent": 0
+      },
+      "filtered": {
+        "top1": "24/26",
+        "unrelated": "0/12",
+        "top1Percent": 92.31,
+        "abstainPercent": 100
+      }
+    },
+    "inactiveCited": "0/2",
+    "conflictCoverage": "0/0",
+    "searchP95ms": 58.07
+  },
+  "rows": [
+    {
+      "key": "a",
+      "question": "这张券午市还是晚市能用",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "适用星期",
+        "最低消费"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "仅适用于晚市",
+        "周一、周三、周五可用",
+        "满238.00元可用"
+      ],
+      "ms": 62.85
+    },
+    {
+      "key": "a",
+      "question": "能抵自助餐吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "最低消费",
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "自助餐不能使用",
+        "满238.00元可用",
+        "菜品不含茶位费"
+      ],
+      "ms": 11.4
+    },
+    {
+      "key": "a",
+      "question": "怎么预订座位",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "需电话预订"
+      ],
+      "ms": 10.24
+    },
+    {
+      "key": "a",
+      "question": "茶位费含在里面吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "菜品不含茶位费"
+      ],
+      "ms": 13.13
+    },
+    {
+      "key": "a",
+      "question": "买两份能同时用吗",
+      "expected": "限购与叠加",
+      "lexical": "限购与叠加",
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [
+        "限购与叠加"
+      ],
+      "filtered": "限购与叠加",
+      "passages": [
+        "每人限一张，不可叠加"
+      ],
+      "ms": 12.97
+    },
+    {
+      "key": "b",
+      "question": "能吃晚市吗",
+      "expected": "商户规则第1条",
+      "lexical": null,
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "最低消费",
+        "适用星期"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "午市限定",
+        "满238.00元可用",
+        "周一、周三、周五可用"
+      ],
+      "ms": 47.44
+    },
+    {
+      "key": "b",
+      "question": "自助餐能核销吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "使用日期",
+        "最低消费"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "自助餐可用",
+        "2026-12-01 至 2027-02-28 可核销",
+        "满238.00元可用"
+      ],
+      "ms": 10.49
+    },
+    {
+      "key": "b",
+      "question": "会员折扣还能享受吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条",
+        "最低消费",
+        "限购与叠加"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "不可与会员折扣同享",
+        "满238.00元可用",
+        "每人限一张，不可叠加"
+      ],
+      "ms": 10.2
+    },
+    {
+      "key": "b",
+      "question": "车位减免多久",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "停车凭小票减免两小时"
+      ],
+      "ms": 10.28
+    },
+    {
+      "key": "b",
+      "question": "用券的最低消费是多少",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [
+        "最低消费"
+      ],
+      "filtered": "最低消费",
+      "passages": [
+        "满238.00元可用"
+      ],
+      "ms": 11.14
+    },
+    {
+      "key": "c",
+      "question": "座位类型有限制吗",
+      "expected": "商户规则第1条",
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [
+        "限购与叠加",
+        "商户规则第1条",
+        "商户规则第3条"
+      ],
+      "filtered": "限购与叠加",
+      "passages": [
+        "每人限一张，不可叠加",
+        "仅限散台",
+        "禁止携带酒水"
+      ],
+      "ms": 47.61
+    },
+    {
+      "key": "c",
+      "question": "外送可以核销吗",
+      "expected": "商户规则第2条",
+      "lexical": "使用日期",
+      "semantic": "使用日期",
+      "hybrid": "使用日期",
+      "sources": [
+        "使用日期",
+        "商户规则第2条",
+        "最低消费"
+      ],
+      "filtered": "使用日期",
+      "passages": [
+        "2026-12-01 至 2027-02-28 可核销",
+        "外送订单不参与",
+        "满238.00元可用"
+      ],
+      "ms": 10.22
+    },
+    {
+      "key": "c",
+      "question": "能自带酒水吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "禁止携带酒水"
+      ],
+      "ms": 10.11
+    },
+    {
+      "key": "c",
+      "question": "走了以后能补票吗",
+      "expected": "商户规则第4条",
+      "lexical": null,
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条",
+        "商户规则第2条",
+        "使用日期"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "离店不补开发票",
+        "外送订单不参与",
+        "2026-12-01 至 2027-02-28 可核销"
+      ],
+      "ms": 11.55
+    },
+    {
+      "key": "c",
+      "question": "到哪一天截止",
+      "expected": "使用日期",
+      "lexical": "使用日期",
+      "semantic": "适用星期",
+      "hybrid": "使用日期",
+      "sources": [
+        "使用日期"
+      ],
+      "filtered": "使用日期",
+      "passages": [
+        "2026-12-01 至 2027-02-28 可核销"
+      ],
+      "ms": 10.87
+    },
+    {
+      "key": "a2",
+      "question": "午间可以消费吗",
+      "expected": "商户规则第1条",
+      "lexical": "最低消费",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "最低消费",
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "午间和晚间均可核销",
+        "满238.00元可用",
+        "自助餐仅工作日可用"
+      ],
+      "ms": 51.67
+    },
+    {
+      "key": "a2",
+      "question": "自助餐限制在什么日子",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "限购与叠加",
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "自助餐仅工作日可用",
+        "每人限一张，不可叠加",
+        "午间和晚间均可核销"
+      ],
+      "ms": 10.7
+    },
+    {
+      "key": "a2",
+      "question": "现在要预订吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "无需提前预订"
+      ],
+      "ms": 9.97
+    },
+    {
+      "key": "a2",
+      "question": "元旦当天接受核销吗",
+      "expected": "商户规则第4条",
+      "lexical": "使用日期",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "元旦不可使用"
+      ],
+      "ms": 10.89
+    },
+    {
+      "key": "d",
+      "question": "生日蛋糕能用券吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "适用星期",
+        "使用日期"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "生日蛋糕不可抵扣",
+        "周一、周三、周五可用",
+        "2026-12-01 至 2027-02-28 可核销"
+      ],
+      "ms": 54.24
+    },
+    {
+      "key": "d",
+      "question": "学生证有什么待遇",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条",
+        "最低消费",
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "凭学生证享免茶位费",
+        "满238.00元可用",
+        "允许带宠物"
+      ],
+      "ms": 11.59
+    },
+    {
+      "key": "d",
+      "question": "可以带猫进来吗",
+      "expected": "商户规则第4条",
+      "lexical": null,
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "允许带宠物"
+      ],
+      "ms": 10
+    },
+    {
+      "key": "e",
+      "question": "可以让别人代为到场吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "限购与叠加",
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "需本人持证到场",
+        "每人限一张，不可叠加",
+        "超过十人须提前一天预约"
+      ],
+      "ms": 48.13
+    },
+    {
+      "key": "e",
+      "question": "十一位要不要提前留位",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "商户规则第1条",
+        "限购与叠加"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "超过十人须提前一天预约",
+        "需本人持证到场",
+        "每人限一张，不可叠加"
+      ],
+      "ms": 12.56
+    },
+    {
+      "key": "e",
+      "question": "节假日是否另收服务费",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "法定节假日加收服务费"
+      ],
+      "ms": 10.61
+    },
+    {
+      "key": "e",
+      "question": "周二可以用吗",
+      "expected": "适用星期",
+      "lexical": null,
+      "semantic": "适用星期",
+      "hybrid": "适用星期",
+      "sources": [
+        "适用星期"
+      ],
+      "filtered": "适用星期",
+      "passages": [
+        "周一、周三、周五可用"
+      ],
+      "ms": 10.31
+    },
+    {
+      "key": "a",
+      "question": "能用微信付款吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "适用星期",
+      "hybrid": "适用星期",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 57.77
+    },
+    {
+      "key": "a",
+      "question": "停车有优惠吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.96
+    },
+    {
+      "key": "b",
+      "question": "纸质发票可以开吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.98
+    },
+    {
+      "key": "b",
+      "question": "小孩有座椅吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "适用星期",
+      "hybrid": "适用星期",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.09
+    },
+    {
+      "key": "c",
+      "question": "可以用会员积分抵现吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 13.08
+    },
+    {
+      "key": "c",
+      "question": "包间收费吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.79
+    },
+    {
+      "key": "a2",
+      "question": "茶位费怎么算",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 58.07
+    },
+    {
+      "key": "a2",
+      "question": "预约电话是多少",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.44
+    },
+    {
+      "key": "d",
+      "question": "门店有无线网吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.98
+    },
+    {
+      "key": "d",
+      "question": "可以退款吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "使用日期",
+      "hybrid": "使用日期",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.01
+    },
+    {
+      "key": "e",
+      "question": "餐具消毒费多少钱",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.6
+    },
+    {
+      "key": "e",
+      "question": "有充电车位吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.56
+    },
+    {
+      "key": "f",
+      "question": "茶位费能不能抵扣",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.14
+    },
+    {
+      "key": "g",
+      "question": "午市可用吗",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0
+    }
+  ]
+}

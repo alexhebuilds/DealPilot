@@ -15,8 +15,8 @@ const questions=[
 try {
   const rows=[]
   for(const [query,expected] of questions) {
-    const r=await index.search(v,query)
-    rows.push({query,expected,lexical:r.lexical||null,semantic:r.semantic,hybrid:r.hits[0].section})
+    const r=await index.search(v,query,undefined,'2026-12-17')
+    rows.push({query,expected,lexical:r.lexical||null,semantic:r.semantic,hybrid:r.hybrid})
   }
   const totals=Object.fromEntries(['lexical','semantic','hybrid'].map(k=>[k,rows.filter(r=>r[k]===r.expected).length]))
   console.log(JSON.stringify({size:rows.length,totals,rows},null,2))

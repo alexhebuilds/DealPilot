@@ -114,6 +114,15 @@ class CampaignIntegrationTest extends VoucherOrderIntegrationTest {
         assertFalse(service.unlockStock(id, "库存不一致").getSuccess());
         assertEquals("NO_STOCK", redis.opsForValue().get("seckill:blocked:"+id));
         redis.opsForValue().set(stockKey,"1");
+        String buyerKey = "seckill:order:"+id;
+        assertEquals(1L,redis.opsForSet().remove(buyerKey,"42"));
+        redis.opsForSet().add(buyerKey,"43");
+        assertFalse(service.unlockStock(id, "相同人数但购买人不符").getSuccess());
+        assertEquals("NO_STOCK",redis.opsForValue().get("seckill:blocked:"+id));
+        Map<?,?> mismatch = (Map<?,?>) ((List<?>) service.stockReviews(id).getData()).get(0);
+        assertEquals("BUYER_MISMATCH",mismatch.get("result"));
+        redis.opsForSet().remove(buyerKey,"43");
+        redis.opsForSet().add(buyerKey,"42");
         assertTrue(service.unlockStock(id, "一致且队列已排空").getSuccess());
         assertFalse(redis.hasKey("seckill:blocked:"+id));
         assertTrue(service.batch(Collections.singletonList(1L)).isEmpty());

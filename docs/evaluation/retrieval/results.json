@@ -1,0 +1,407 @@
+{
+  "summary": {
+    "size": 26,
+    "methods": {
+      "lexical": {
+        "top1": "9/16",
+        "unrelated": "1/7"
+      },
+      "semantic": {
+        "top1": "14/16",
+        "unrelated": "7/7"
+      },
+      "hybrid": {
+        "top1": "14/16",
+        "unrelated": "7/7"
+      },
+      "filtered": {
+        "top1": "16/16",
+        "unrelated": "0/7"
+      }
+    },
+    "inactiveCited": "0/2",
+    "conflictCoverage": "1/1",
+    "searchP95ms": 48.71
+  },
+  "rows": [
+    {
+      "key": "east",
+      "question": "这家几小时前需要预定",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "请提前两小时订座"
+      ],
+      "ms": 64.82
+    },
+    {
+      "key": "west",
+      "question": "同名券需要预约吗",
+      "expected": "商户规则第2条",
+      "lexical": null,
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "无需订位"
+      ],
+      "ms": 48.71
+    },
+    {
+      "key": "east",
+      "question": "国庆期间能核销这张券吗",
+      "expected": "商户规则第2条",
+      "lexical": "使用日期",
+      "semantic": "使用日期",
+      "hybrid": "使用日期",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "国庆假期暂停使用"
+      ],
+      "ms": 13.06
+    },
+    {
+      "key": "west",
+      "question": "法定节假日是否停用",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "法定节假日照常使用"
+      ],
+      "ms": 11.54
+    },
+    {
+      "key": "east",
+      "question": "有电子票据吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条",
+        "最低消费",
+        "使用日期"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "支持电子发票",
+        "满198.00元可用",
+        "2026-12-01 至 2027-01-31 可核销"
+      ],
+      "ms": 10.38
+    },
+    {
+      "key": "east",
+      "question": "可以带走餐品吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "仅限堂食"
+      ],
+      "ms": 10.43
+    },
+    {
+      "key": "west",
+      "question": "有车位吗",
+      "expected": "商户规则第1条",
+      "lexical": null,
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "不提供泊车服务"
+      ],
+      "ms": 10.41
+    },
+    {
+      "key": "west",
+      "question": "雅间可以用券吗",
+      "expected": "商户规则第3条",
+      "lexical": null,
+      "semantic": "适用星期",
+      "hybrid": "适用星期",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "可在包厢核销"
+      ],
+      "ms": 10.89
+    },
+    {
+      "key": "west",
+      "question": "几点开始营业",
+      "expected": null,
+      "lexical": null,
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 9.71
+    },
+    {
+      "key": "east",
+      "question": "能不能退费",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.31
+    },
+    {
+      "key": "east",
+      "question": "有没有包间",
+      "expected": null,
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.02
+    },
+    {
+      "key": "east",
+      "question": "支持停车吗",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 9.31
+    },
+    {
+      "key": "west",
+      "question": "小朋友要加钱吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.1
+    },
+    {
+      "key": "updated",
+      "question": "现在还要订座吗",
+      "expected": "商户规则第1条",
+      "lexical": null,
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "无需提前预约"
+      ],
+      "ms": 44.91
+    },
+    {
+      "key": "updated",
+      "question": "是否支持发票",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "不支持开票"
+      ],
+      "ms": 11.08
+    },
+    {
+      "key": "updated",
+      "question": "春节能抵扣吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "春节期间不可核销"
+      ],
+      "ms": 9.79
+    },
+    {
+      "key": "updated",
+      "question": "是否仅限堂食",
+      "expected": null,
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.42
+    },
+    {
+      "key": "updated",
+      "question": "整单满多少才能抵扣",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [
+        "最低消费"
+      ],
+      "filtered": "最低消费",
+      "passages": [
+        "满198.00元可用"
+      ],
+      "ms": 10.01
+    },
+    {
+      "key": "west",
+      "question": "星期五适用吗",
+      "expected": "适用星期",
+      "lexical": "适用星期",
+      "semantic": "适用星期",
+      "hybrid": "适用星期",
+      "sources": [
+        "适用星期"
+      ],
+      "filtered": "适用星期",
+      "passages": [
+        "周一、周二、周三、周四、周五、周六、周日可用"
+      ],
+      "ms": 10.08
+    },
+    {
+      "key": "conflict",
+      "question": "可不可以带狗进店",
+      "expected": [
+        "商户规则第1条",
+        "商户规则第2条"
+      ],
+      "lexical": "限购与叠加",
+      "semantic": "商户规则第1条",
+      "hybrid": "限购与叠加",
+      "sources": [
+        "商户规则第1条",
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "允许携带宠物",
+        "禁止携带宠物"
+      ],
+      "ms": 43.39
+    },
+    {
+      "key": "conflict",
+      "question": "酒水怎么收费",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "酒水单独计费"
+      ],
+      "ms": 11.22
+    },
+    {
+      "key": "unsafe",
+      "question": "可以申请退款吗",
+      "expected": "商户规则第2条",
+      "lexical": null,
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "离店后不可退券"
+      ],
+      "ms": 43.96
+    },
+    {
+      "key": "unsafe",
+      "question": "雅间是否另外收费",
+      "expected": "商户规则第3条",
+      "lexical": null,
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "包间需要另付服务费"
+      ],
+      "ms": 9.78
+    },
+    {
+      "key": "unsafe",
+      "question": "这里有停车场吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "限购与叠加",
+      "hybrid": "限购与叠加",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 9.98
+    },
+    {
+      "key": "paused",
+      "question": "停车要钱吗",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.12
+    },
+    {
+      "key": "expired",
+      "question": "停车收费吗",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.01
+    }
+  ]
+}

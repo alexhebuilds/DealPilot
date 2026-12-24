@@ -71,17 +71,27 @@ class RuleIndex {
         delay=Math.min(30,delay*2);
     }
 
-    JsonNode lookupBatch(List<JsonNode> vouchers,String question) {
+    JsonNode lookupBatch(List<JsonNode> vouchers,String question, GuideDeadline limit) {
+        return exchange(Map.of("vouchers",vouchers,"query",question),limit);
+    }
+
+    String rankTool(Map<String,String> tools,String question,GuideDeadline limit) {
+        var response=exchange(Map.of("tools",tools,"query",question),limit);
+        return response==null ? "" : response.path("tool").asText("");
+    }
+
+    private JsonNode exchange(Map<String,?> payload,GuideDeadline limit) {
         Process current;
         Future<JsonNode> result;
         synchronized (this) {
-            if (!ready) return null;
+            // A short caller budget should not cause a healthy shared worker to restart.
+            if (!ready || limit.remaining().toMillis() <= timeoutMs) return null;
             ready=false; // 忙时直接读业务规则，避免排队放大超时
             current=worker;
             var in=reader;
             var out=writer;
             result=io.submit(() -> {
-                out.write(json.writeValueAsString(Map.of("vouchers",vouchers,"query",question)));
+                out.write(json.writeValueAsString(payload));
                 out.newLine();
                 out.flush();
                 String line=in.readLine();
@@ -101,7 +111,10 @@ class RuleIndex {
             }
             return hits;
         } catch (InterruptedException e) {
+            result.cancel(true);
+            restart(current);
             Thread.currentThread().interrupt();
+            throw new CancellationException("检索已取消");
         } catch (TimeoutException | ExecutionException e) {
             // 下次预热成功前使用业务库规则
         }
@@ -122,8 +135,13 @@ class RuleIndex {
     @PreDestroy
     synchronized void stop() {
         stopped=true;
+        Process current=worker;
         closeProcess();
         timer.shutdownNow();
         io.shutdownNow();
+        if (current!=null) {
+            try { current.waitFor(2,TimeUnit.SECONDS); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+        }
     }
 }

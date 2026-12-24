@@ -7,6 +7,9 @@ import com.hmdp.utils.UserHolder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.connection.ReturnType;
+import java.nio.charset.StandardCharsets;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -138,15 +141,67 @@ public class CampaignService {
             Map<String,Object> row = rows.get(0);
             String stock = row.get("stock").toString();
             String redisStock = redis.opsForValue().get("seckill:stock:" + id);
-            boolean unlocked = false;
+            String result = "UNLOCK_DENIED";
             if ("PAUSED".equals(row.get("status")) && stock.equals(redisStock)) {
-                Long orders = db.queryForObject("SELECT COUNT(*) FROM tb_voucher_order WHERE voucher_id=?", Long.class, id);
-                unlocked = Long.valueOf(1).equals(redis.execute(UNLOCK_STOCK, Collections.emptyList(),
-                        Long.toString(id), stock, Objects.requireNonNull(orders).toString()));
+                result = verifyBuyersAndUnlock(id,stock);
             }
             db.update("UPDATE campaign_stock_review SET result=?,db_stock=?,redis_stock=? WHERE id=?",
-                    unlocked ? "UNLOCKED" : "UNLOCK_DENIED", Integer.valueOf(stock), redisStock, auditId);
-            return unlocked ? Result.ok() : Result.fail("解锁条件未满足，请核对暂停状态、库存、限购记录和订单队列");
+                    result, Integer.valueOf(stock), redisStock, auditId);
+            if ("BUYER_MISMATCH".equals(result)) return Result.fail("领券人和限购记录不一致，已保留库存锁");
+            if ("REVIEW_CHANGED".equals(result)) return Result.fail("核对期间记录已变更，请重新核对");
+            return "UNLOCKED".equals(result) ? Result.ok() : Result.fail("解锁条件未满足，请核对暂停状态、库存、限购记录和订单队列");
+        });
+    }
+
+    private static final byte[] CHECK_BUYERS = ("for i=1,#ARGV do " +
+            "if redis.call('SISMEMBER',KEYS[1],ARGV[i]) == 0 then return 0 end end return 1")
+            .getBytes(StandardCharsets.UTF_8);
+
+    // The caller holds the same stock row lock as createVoucherOrder. WATCH keeps
+    // batched membership checks valid until the existing atomic unlock script runs.
+    private String verifyBuyersAndUnlock(long id, String stock) {
+        byte[] buyers = ("seckill:order:" + id).getBytes(StandardCharsets.UTF_8);
+        byte[] block = ("seckill:blocked:" + id).getBytes(StandardCharsets.UTF_8);
+        return redis.execute((RedisCallback<String>) connection -> {
+            connection.watch(buyers, block);
+            boolean watching = true;
+            try {
+                long orders = Objects.requireNonNull(db.queryForObject(
+                        "SELECT COUNT(*) FROM tb_voucher_order WHERE voucher_id=?", Long.class, id));
+                if (!Long.valueOf(orders).equals(connection.sCard(buyers))) return "BUYER_MISMATCH";
+                long last = -1, checked = 0;
+                while (checked < orders) {
+                    List<Long> page = db.queryForList("SELECT user_id FROM tb_voucher_order " +
+                            "WHERE voucher_id=? AND user_id>? ORDER BY user_id LIMIT 512", Long.class, id, last);
+                    if (page.isEmpty()) return "BUYER_MISMATCH";
+                    byte[][] args = new byte[page.size()+1][];
+                    args[0] = buyers;
+                    for (int i=0; i<page.size(); i++) {
+                        long user = page.get(i);
+                        if (user <= last) return "BUYER_MISMATCH";
+                        args[i+1] = Long.toString(user).getBytes(StandardCharsets.UTF_8);
+                        last = user;
+                    }
+                    Long matched = connection.eval(CHECK_BUYERS, ReturnType.INTEGER, 1, args);
+                    if (!Long.valueOf(1).equals(matched)) return "BUYER_MISMATCH";
+                    checked += page.size();
+                }
+                connection.multi();
+                watching = false;
+                try {
+                    connection.eval(UNLOCK_STOCK.getScriptAsString().getBytes(StandardCharsets.UTF_8),
+                            ReturnType.INTEGER, 0, Long.toString(id).getBytes(StandardCharsets.UTF_8),
+                            stock.getBytes(StandardCharsets.UTF_8), Long.toString(orders).getBytes(StandardCharsets.UTF_8));
+                } catch (RuntimeException failure) {
+                    connection.discard();
+                    throw failure;
+                }
+                List<Object> replies = connection.exec();
+                if (replies == null || replies.isEmpty()) return "REVIEW_CHANGED";
+                return Long.valueOf(1).equals(replies.get(0)) ? "UNLOCKED" : "UNLOCK_DENIED";
+            } finally {
+                if (watching) connection.unwatch();
+            }
         });
     }
 

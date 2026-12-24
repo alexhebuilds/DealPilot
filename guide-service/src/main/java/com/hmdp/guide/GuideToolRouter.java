@@ -12,6 +12,15 @@ final class GuideToolRouter {
 
     private GuideToolRouter() {}
 
+    static Set<String> combined(String question,String semantic) {
+        Set<String> lexical=candidates(question);
+        if (lexical.isEmpty() || semantic==null || semantic.isBlank()) return lexical;
+        var result=new java.util.LinkedHashSet<>(lexical);
+        if (Set.of("searchNearbyShops","shopHours","listShopVouchers","explainVoucherRules","calculateVoucherCost")
+                .contains(semantic)) result.add(semantic);
+        return Set.copyOf(result);
+    }
+
     // An empty set keeps all tools available when intent is unclear.
     static Set<String> candidates(String question) {
         boolean search = SEARCH.matcher(question).find();

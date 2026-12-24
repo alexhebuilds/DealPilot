@@ -121,7 +121,7 @@ class VoucherOrderIntegrationTest {
         assertEquals(100, stock(sql));
         sql.execute("DROP TRIGGER fail_once");
         assertEquals(IVoucherOrderService.Outcome.SUCCESS, orders.createVoucherOrder(order));
-        worker.recover(Duration.ofMillis(1));
+        new VoucherOrderConsumer(redis, orders).recover(Duration.ofMillis(1));
         assertEquals(99, stock(sql));
         assertEquals("SUCCESS", orders.orderStatus(first).getData());
         assertEquals("SUCCESS", redis.opsForHash().get("seckill:receipt:" + first, "state"));

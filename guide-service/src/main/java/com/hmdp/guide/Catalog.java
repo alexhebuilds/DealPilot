@@ -9,11 +9,30 @@ import org.springframework.web.client.RestClient;
 class Catalog {
     private final RestClient api;
 
+    String preferences(String token, java.util.UUID session, String action, String value) {
+        String path = "/guide-preferences/" + session;
+        RestClient.RequestHeadersSpec<?> request = switch (action) {
+            case "保存偏好" -> api.post().uri(path).contentType(
+                    org.springframework.http.MediaType.parseMediaType("text/plain;charset=UTF-8")).body(value);
+            case "清除偏好" -> api.delete().uri(path);
+            default -> api.get().uri(path);
+        };
+        var response = request.header("authorization",token).retrieve().body(JsonNode.class);
+        if (response == null || !response.path("success").asBoolean()) throw new IllegalStateException();
+        return response.path("data").asText("");
+    }
+
     Catalog() {
+        this(8081);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    Catalog(@org.springframework.beans.factory.annotation.Value("${hmdp.guide.business-port:8081}") int port) {
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("业务端口无效");
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(1000);
         factory.setReadTimeout(2500);
-        api = RestClient.builder().baseUrl("http://127.0.0.1:8081").requestFactory(factory).build();
+        api = RestClient.builder().baseUrl("http://127.0.0.1:"+port).requestFactory(factory).build();
     }
 
     boolean authenticated(String token) {
@@ -21,10 +40,20 @@ class Catalog {
         try {
             var response = api.get().uri("/user/me").header("authorization",token)
                     .retrieve().body(JsonNode.class);
-            return response != null && response.path("data").hasNonNull("id");
-        } catch (RuntimeException e) {
+            if (response == null || !response.path("success").asBoolean()
+                    || !response.path("data").hasNonNull("id"))
+                throw new org.springframework.web.client.RestClientException("无法确认登录状态");
+            return true;
+        } catch (org.springframework.web.client.HttpClientErrorException.Unauthorized e) {
             return false;
         }
+    }
+
+    JsonNode favorites(String token, int page) {
+        var response = api.get().uri("/favorites?page={page}",page)
+                .header("authorization",token).retrieve().body(JsonNode.class);
+        if (response == null || !response.path("success").asBoolean()) throw new IllegalStateException();
+        return response.path("data");
     }
 
     String orderStatus(String token, long orderId) {

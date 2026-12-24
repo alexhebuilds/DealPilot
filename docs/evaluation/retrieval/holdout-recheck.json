@@ -1,0 +1,495 @@
+{
+  "summary": {
+    "size": 30,
+    "methods": {
+      "lexical": {
+        "top1": "15/18",
+        "unrelated": "6/9",
+        "top1Percent": 83.33,
+        "abstainPercent": 33.33
+      },
+      "semantic": {
+        "top1": "18/18",
+        "unrelated": "9/9",
+        "top1Percent": 100,
+        "abstainPercent": 0
+      },
+      "hybrid": {
+        "top1": "18/18",
+        "unrelated": "9/9",
+        "top1Percent": 100,
+        "abstainPercent": 0
+      },
+      "filtered": {
+        "top1": "18/18",
+        "unrelated": "0/9",
+        "top1Percent": 100,
+        "abstainPercent": 100
+      }
+    },
+    "inactiveCited": "0/2",
+    "conflictCoverage": "1/1",
+    "searchP95ms": 56.92
+  },
+  "rows": [
+    {
+      "key": "lake",
+      "question": "锅底还需要另外掏钱吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "商户规则第3条",
+        "最低消费"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "锅底单独付费",
+        "餐具费每套两元",
+        "满158.00元可用"
+      ],
+      "ms": 56.92
+    },
+    {
+      "key": "lake",
+      "question": "能用微信扫码结账吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "可使用微信支付"
+      ],
+      "ms": 10.63
+    },
+    {
+      "key": "lake",
+      "question": "每套餐具怎么计费",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条",
+        "商户规则第1条",
+        "最低消费"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "餐具费每套两元",
+        "锅底单独付费",
+        "满158.00元可用"
+      ],
+      "ms": 10.72
+    },
+    {
+      "key": "lake",
+      "question": "小狗可以带进店里吗",
+      "expected": "商户规则第4条",
+      "lexical": null,
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条",
+        "商户规则第2条",
+        "限购与叠加"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "禁止携带宠物",
+        "可使用微信支付",
+        "每人限一张，不可叠加"
+      ],
+      "ms": 12.48
+    },
+    {
+      "key": "lake",
+      "question": "至少要消费多少钱",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [
+        "最低消费",
+        "商户规则第3条",
+        "使用日期"
+      ],
+      "filtered": "最低消费",
+      "passages": [
+        "满158.00元可用",
+        "餐具费每套两元",
+        "2026-12-20 至 2027-03-01 可核销"
+      ],
+      "ms": 11.97
+    },
+    {
+      "key": "hill",
+      "question": "套餐包不包含锅底",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "限购与叠加",
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "锅底费用包含在套餐内",
+        "每人限一张，不可叠加",
+        "订餐热线为0000-00000000"
+      ],
+      "ms": 53.2
+    },
+    {
+      "key": "hill",
+      "question": "能刷银行卡结账吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "仅可刷银行卡"
+      ],
+      "ms": 11.54
+    },
+    {
+      "key": "hill",
+      "question": "车子能免费停多长时间",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "车辆可免费停放九十分钟"
+      ],
+      "ms": 13.34
+    },
+    {
+      "key": "hill",
+      "question": "订餐热线是多少",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "订餐热线为0000-00000000"
+      ],
+      "ms": 10.76
+    },
+    {
+      "key": "hill2",
+      "question": "现在停车几小时免费",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "免费停车时长改为一小时"
+      ],
+      "ms": 49.71
+    },
+    {
+      "key": "hill2",
+      "question": "晚上怎么取号",
+      "expected": "商户规则第2条",
+      "lexical": null,
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "适用星期",
+        "最低消费"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "晚市需网上排号",
+        "周一、周二、周三、周四、周五、周六可用",
+        "满158.00元可用"
+      ],
+      "ms": 11.12
+    },
+    {
+      "key": "hill2",
+      "question": "能不能开电子发票",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "仅开具电子发票"
+      ],
+      "ms": 11.25
+    },
+    {
+      "key": "mall",
+      "question": "自带可乐要收开瓶费吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "自带饮料需收取开瓶费"
+      ],
+      "ms": 58.92
+    },
+    {
+      "key": "mall",
+      "question": "可以拿积分兑换吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "积分不可兑换"
+      ],
+      "ms": 10.94
+    },
+    {
+      "key": "mall",
+      "question": "店里能连WiFi吗",
+      "expected": "商户规则第3条",
+      "lexical": null,
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "用餐期间可连接无线网"
+      ],
+      "ms": 10.35
+    },
+    {
+      "key": "mall",
+      "question": "是否得事先预订",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "需提前预订"
+      ],
+      "ms": 10.68
+    },
+    {
+      "key": "pier",
+      "question": "能和储值卡一起享受吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "限购与叠加",
+        "最低消费"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "储值卡与优惠券不可同享",
+        "每人限一张，不可叠加",
+        "满158.00元可用"
+      ],
+      "ms": 50.59
+    },
+    {
+      "key": "pier",
+      "question": "哪个区域要付服务费",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "船上餐位加收服务费"
+      ],
+      "ms": 12.43
+    },
+    {
+      "key": "pier",
+      "question": "能带宠物上船吗",
+      "expected": [
+        "商户规则第4条",
+        "商户规则第5条"
+      ],
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条",
+        "商户规则第5条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "允许携带宠物",
+        "禁止携带宠物"
+      ],
+      "ms": 9.73
+    },
+    {
+      "key": "lake",
+      "question": "支付宝能扫码吗",
+      "expected": null,
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.77
+    },
+    {
+      "key": "lake",
+      "question": "外送费收多少钱",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11
+    },
+    {
+      "key": "hill",
+      "question": "订餐热线几点有人接",
+      "expected": null,
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 54.41
+    },
+    {
+      "key": "hill",
+      "question": "停车场能给电车充电吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.84
+    },
+    {
+      "key": "hill2",
+      "question": "现在的订餐热线是多少",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 50.35
+    },
+    {
+      "key": "mall",
+      "question": "客用无线网密码是什么",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.52
+    },
+    {
+      "key": "mall",
+      "question": "开瓶费具体多少元",
+      "expected": null,
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 9.56
+    },
+    {
+      "key": "mall",
+      "question": "有包厢最低消费吗",
+      "expected": null,
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 12.79
+    },
+    {
+      "key": "pier",
+      "question": "船上可以用现金吗",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.17
+    },
+    {
+      "key": "old",
+      "question": "锅底收费吗",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.12
+    },
+    {
+      "key": "off",
+      "question": "宠物可以带进去吗",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.01
+    }
+  ]
+}

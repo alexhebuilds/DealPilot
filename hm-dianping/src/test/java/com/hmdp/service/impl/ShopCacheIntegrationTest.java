@@ -16,6 +16,32 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfSystemProperty(named = "phase1.mysqlPort", matches = "[0-9]+")
 @EnabledIfSystemProperty(named = "redis.exe", matches = ".+")
 class ShopCacheIntegrationTest {
+    @Test void preferencesSurviveRestartAndStayScoped(@TempDir Path dir) throws Exception {
+        VoucherOrderIntegrationTest.isolated(dir,(ctx,sql)->{
+            StringRedisTemplate redis=ctx.getBean(StringRedisTemplate.class);
+            com.hmdp.dto.UserDTO user=new com.hmdp.dto.UserDTO();
+            user.setId(31L);
+            com.hmdp.utils.UserHolder.saveUser(user);
+            try {
+                String token=java.util.UUID.randomUUID().toString();
+                java.util.UUID session=java.util.UUID.randomUUID();
+                new com.hmdp.controller.PreferenceController(redis).save(token,session,"4人|300元");
+                com.hmdp.controller.PreferenceController controller=new com.hmdp.controller.PreferenceController(redis);
+                String key=redis.keys("guide:prefs:*").iterator().next();
+                assertFalse(key.contains(token));
+                long ttl=redis.getExpire(key,TimeUnit.SECONDS);
+                assertTrue(ttl>604700 && ttl<=604800);
+                assertEquals("4人|300元",controller.read(token,session).getData());
+                assertNull(controller.read(token,java.util.UUID.randomUUID()).getData());
+                assertNull(controller.read("other",session).getData());
+                user.setId(32L);
+                assertNull(controller.read(token,session).getData());
+                user.setId(31L);
+                controller.clear(token,session);
+                assertNull(controller.read(token,session).getData());
+            } finally { com.hmdp.utils.UserHolder.removeUser(); }
+        });
+    }
     @Test
     void invalidatesPeerAndRejectsLateWrites(@TempDir Path dir) throws Exception {
         VoucherOrderIntegrationTest.isolated(dir, (ctx, sql) -> {

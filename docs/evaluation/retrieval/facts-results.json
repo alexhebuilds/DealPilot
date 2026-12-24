@@ -1,0 +1,545 @@
+{
+  "summary": {
+    "size": 34,
+    "methods": {
+      "lexical": {
+        "top1": "18/21",
+        "unrelated": "7/10",
+        "top1Percent": 85.71,
+        "abstainPercent": 30
+      },
+      "semantic": {
+        "top1": "20/21",
+        "unrelated": "10/10",
+        "top1Percent": 95.24,
+        "abstainPercent": 0
+      },
+      "hybrid": {
+        "top1": "20/21",
+        "unrelated": "10/10",
+        "top1Percent": 95.24,
+        "abstainPercent": 0
+      },
+      "filtered": {
+        "top1": "19/21",
+        "unrelated": "3/10",
+        "top1Percent": 90.48,
+        "abstainPercent": 70
+      }
+    },
+    "inactiveCited": "0/2",
+    "conflictCoverage": "1/1",
+    "searchP95ms": 58.37
+  },
+  "rows": [
+    {
+      "key": "n",
+      "question": "包间的最低消费多少钱",
+      "expected": "商户规则第1条",
+      "lexical": "最低消费",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "雅间最低消费为六百元"
+      ],
+      "ms": 66.04
+    },
+    {
+      "key": "n",
+      "question": "大厅有服务费吗",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "大厅不收服务费"
+      ],
+      "ms": 11.55
+    },
+    {
+      "key": "n",
+      "question": "店里无线网要付费吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "店内有免费无线网络"
+      ],
+      "ms": 10.41
+    },
+    {
+      "key": "n",
+      "question": "自己带酒要开瓶费吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "自带葡萄酒每瓶加收开瓶费"
+      ],
+      "ms": 12.65
+    },
+    {
+      "key": "n",
+      "question": "全店用券的消费门槛是多少",
+      "expected": "最低消费",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [
+        "最低消费",
+        "商户规则第1条"
+      ],
+      "filtered": "最低消费",
+      "passages": [
+        "满268.00元可用",
+        "雅间最低消费为六百元"
+      ],
+      "ms": 14.36
+    },
+    {
+      "key": "s",
+      "question": "雅间有没有最低消费",
+      "expected": "商户规则第1条",
+      "lexical": "最低消费",
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "包厢不设最低消费"
+      ],
+      "ms": 47.66
+    },
+    {
+      "key": "s",
+      "question": "服务费费率是多少",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "服务费按实付的百分之五收取"
+      ],
+      "ms": 12.22
+    },
+    {
+      "key": "s",
+      "question": "无线网密码怎么获取",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "顾客可向店员询问WiFi密码"
+      ],
+      "ms": 10.31
+    },
+    {
+      "key": "s",
+      "question": "现金能结账吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "只接受现金"
+      ],
+      "ms": 10.98
+    },
+    {
+      "key": "w",
+      "question": "电话预订时段是什么",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "电话预订限每天上午十点至下午两点"
+      ],
+      "ms": 48.15
+    },
+    {
+      "key": "w",
+      "question": "停车多久免费",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "停车前两小时免单"
+      ],
+      "ms": 11.45
+    },
+    {
+      "key": "w",
+      "question": "配送费是按什么计算的",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "配送费按公里数计算"
+      ],
+      "ms": 10.72
+    },
+    {
+      "key": "w",
+      "question": "每位的餐具费多少钱",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "餐具费每人一元"
+      ],
+      "ms": 10.05
+    },
+    {
+      "key": "w2",
+      "question": "订位一定要打电话吗",
+      "expected": "商户规则第1条",
+      "lexical": null,
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "在线预订无需致电"
+      ],
+      "ms": 58.37
+    },
+    {
+      "key": "w2",
+      "question": "凭什么能减免停车费用",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 12.94
+    },
+    {
+      "key": "w2",
+      "question": "配送费起步多少元",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "配送费起步价八元"
+      ],
+      "ms": 10.17
+    },
+    {
+      "key": "w2",
+      "question": "消毒费要另外收吗",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "消毒费已包含在套餐内"
+      ],
+      "ms": 10.59
+    },
+    {
+      "key": "e",
+      "question": "能用信用卡吗",
+      "expected": "商户规则第1条",
+      "lexical": "商户规则第1条",
+      "semantic": "商户规则第1条",
+      "hybrid": "商户规则第1条",
+      "sources": [
+        "商户规则第1条",
+        "使用日期",
+        "最低消费"
+      ],
+      "filtered": "商户规则第1条",
+      "passages": [
+        "支持借记卡和信用卡",
+        "2026-12-01 至 2027-01-15 可核销",
+        "满268.00元可用"
+      ],
+      "ms": 55.88
+    },
+    {
+      "key": "e",
+      "question": "超过用餐时限后多少钱一小时",
+      "expected": "商户规则第2条",
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "最低消费",
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "用餐限时一百分钟，超时按每小时五十元计费",
+        "满268.00元可用",
+        "订座电话只在工作日接听"
+      ],
+      "ms": 11.24
+    },
+    {
+      "key": "e",
+      "question": "周日能打订座电话吗",
+      "expected": "商户规则第3条",
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 12.3
+    },
+    {
+      "key": "c",
+      "question": "请问开瓶费怎么算",
+      "expected": "商户规则第4条",
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "开瓶费每桌30元"
+      ],
+      "ms": 50.37
+    },
+    {
+      "key": "c",
+      "question": "允许外带吗",
+      "expected": [
+        "商户规则第2条",
+        "商户规则第3条"
+      ],
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条",
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "允许外带",
+        "禁止外带"
+      ],
+      "ms": 12.29
+    },
+    {
+      "key": "n",
+      "question": "无线网密码能告诉我吗",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 14.45
+    },
+    {
+      "key": "n",
+      "question": "自带酒要交多少开瓶费",
+      "expected": null,
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 12.67
+    },
+    {
+      "key": "n",
+      "question": "包厢会加服务费吗",
+      "expected": null,
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [
+        "商户规则第2条"
+      ],
+      "filtered": "商户规则第2条",
+      "passages": [
+        "大厅不收服务费"
+      ],
+      "ms": 12.41
+    },
+    {
+      "key": "s",
+      "question": "无线网名称是什么",
+      "expected": null,
+      "lexical": null,
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [
+        "商户规则第3条"
+      ],
+      "filtered": "商户规则第3条",
+      "passages": [
+        "顾客可向店员询问WiFi密码"
+      ],
+      "ms": 12.15
+    },
+    {
+      "key": "s",
+      "question": "可以刷银行卡吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 11.35
+    },
+    {
+      "key": "w",
+      "question": "送到三公里外配送费多少元",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 52.7
+    },
+    {
+      "key": "w2",
+      "question": "可以免费停车多久",
+      "expected": null,
+      "lexical": "商户规则第2条",
+      "semantic": "商户规则第2条",
+      "hybrid": "商户规则第2条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 47.48
+    },
+    {
+      "key": "e",
+      "question": "订座电话几点下班",
+      "expected": null,
+      "lexical": "商户规则第3条",
+      "semantic": "商户规则第3条",
+      "hybrid": "商户规则第3条",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.6
+    },
+    {
+      "key": "e",
+      "question": "行李能存几天",
+      "expected": null,
+      "lexical": "商户规则第4条",
+      "semantic": "商户规则第4条",
+      "hybrid": "商户规则第4条",
+      "sources": [
+        "商户规则第4条",
+        "使用日期",
+        "适用星期"
+      ],
+      "filtered": "商户规则第4条",
+      "passages": [
+        "可免费寄存行李",
+        "2026-12-01 至 2027-01-15 可核销",
+        "周一、周二、周三、周四、周五可用"
+      ],
+      "ms": 10.22
+    },
+    {
+      "key": "c",
+      "question": "酒水本身可以抵扣吗",
+      "expected": null,
+      "lexical": null,
+      "semantic": "最低消费",
+      "hybrid": "最低消费",
+      "sources": [],
+      "filtered": null,
+      "passages": [],
+      "ms": 10.93
+    },
+    {
+      "key": "off",
+      "question": "配送费多少元",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0.13
+    },
+    {
+      "key": "old",
+      "question": "开瓶费收几元",
+      "expected": "inactive",
+      "sources": [],
+      "ms": 0
+    }
+  ]
+}
